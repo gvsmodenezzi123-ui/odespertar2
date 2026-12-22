@@ -51,9 +51,9 @@ class Stage{
   }
   for(let {x,y,w,one} of room.tiles){
    if(id>=4){
-    tint(c,id===4?'#b7918a':'#956149',x,y,w,40)
+    tint(c,(id===4||id===7)?'#b7918a':'#956149',x,y,w,40)
     for(let k=0;k<4;k++)for(let j=-16;j<w;j+=33){
-     tint(c,id===4?'#dec9ac':'#dd9968',j+k%2*15,y+k*8,32,7)
+     tint(c,(id===4||id===7)?'#dec9ac':'#dd9968',j+k%2*15,y+k*8,32,7)
      tint(c,'#ffffff55',j+k%2*15,y+k*8,32,1)
     }continue
    }
@@ -87,9 +87,9 @@ class Stage{
  draw(c,g,t){
   const id=g.id,cam=Math.round(g.cam),sz=g.map.width-WIDTH
   let layer=this.cache[id]||this.build(id)
-  const day=id>3,img=this.images[['sky','school','sky','night','street','morning'][id]]
+  const day=id>3,img=this.images[['sky','school','sky','night','street','morning','home','city'][id]]
   if(id===2){c.save();c.translate(WIDTH,0);c.scale(-1,1)}
-  c.drawImage(img,-Math.round(sz?cam/sz*(img.width-WIDTH):34),0)
+  c.drawImage(img,-Math.round(sz?cam/sz*(img.width-WIDTH):id===6?0:34),0)
   if(id===2)c.restore()
   tint(c,day?'#261d352a':id===1?'#140d2b82':id===2?'#66102e70':'#28173840',0,0,WIDTH,HEIGHT)
   c.drawImage(layer.far,-Math.round(cam*.39),0)
@@ -98,7 +98,7 @@ class Stage{
    let wind=k%2?1:-1
    let x=(k*73+Math.sin(t*.012+k)*12+t*.18-cam*(.45+.11*(k%4))+5200)%520-15
    let y=((k*61+(day?1:-1)*t*(.25+k%5*.09))%266+266)%266
-   tint(c,day?'#ffbddc':k%3?'#ffa05c':'#ffe5a3',x,y,k%4?1:2,2)
+   tint(c,id===6?'#fff4b574':day?'#ffbddc':k%3?'#ffa05c':'#ffe5a3',x,y,k%4?1:2,2)
   }
   c.drawImage(layer.ground,-cam,0)
  }
@@ -170,7 +170,8 @@ class Painter{
  player(g){
   const c=this.c,A=this.atlas,p=g.hero,t=g.time,id=anim(p),a=p.attack
   let n=id==='Run'?Math.floor(t/4):a?a.t<a.wind?0:a.t<=a.last?1:2:Math.floor(t/20)
-  let img=A.frame(id+Number(g.awake),n)
+  let home=g.id===6&&!g.done.has('uniform')
+  let img=A.frame(id+(home?'Home':Number(g.awake)),n)
   if(p.ground){tint(c,'#130c23bb',p.x-12,p.y-1,24,2);tint(c,'#1d132496',p.x-9,p.y-2,18,1)}
   for(let z of this.ghosts.slots)if(z.live){
    c.globalAlpha=z.life*.058;sprite(c,A.mask(A.frame('Dash0'),g.awake?'#ed95ff':'#6afff4'),z.x,z.y,z.face,1.2);c.globalAlpha=1
@@ -183,7 +184,7 @@ class Painter{
     tint(c,g.awake?(i%2?'#b240fa':'#ffd7ff'):'#a6f6ff',p.x+Math.sin(i*9+t*.06)*15,p.y-dy,1,3)
    }
   }
-  for(let i=this.cloth.length-1;i>=0;i--){
+  if(!home)for(let i=this.cloth.length-1;i>=0;i--){
    let o=this.cloth[i];tint(c,g.awake?'#642092':'#951430',o.x-1,o.y,4,4);tint(c,g.awake?'#ec97ff':'#ff4748',o.x-1,o.y,4,2)
   }
   if(p.inv&&p.inv<34&&t%6<2&&!p.flash&&!p.dash)c.globalAlpha=.64
@@ -215,7 +216,9 @@ class Painter{
   }
   for(let [who,x,y] of g.npcs()){
    let f=A.frame(who)
-   sprite(c,f,x,y+(t%60<30?0:-1),p.x<x?-1:1,1.4)
+   tint(c,'#1c122b77',x-10,y-1,20,2)
+   const beat=(t+x)%158
+   sprite(c,beat<6&&A.frames[who+'Blink']?A.frame(who+'Blink'):f,x,y+(beat%64<33?0:-1),p.x<x?-1:1,1.4)
    if(g.id<3)label(c,'!',x,y-44,'#ffe77b')
   }
   if(g.after&&g.done.has('bye')){
@@ -225,7 +228,11 @@ class Painter{
     tint(c,'#260c2c',440-len,FLOOR-j*2,2*len,2)
    }
   }
-  if(!b&&!g.after){
+  if(g.id===6){
+   const [,x]=g.target()
+   if(g.state==='PLAY')label(c,'!',x,149+Math.round(Math.sin(t*.1)*2),'#ffdf70')
+   if(g.done.has('altar'))for(let j=0;j<14;j++)tint(c,'#fff4e291',221+3*Math.sin(t*.05+j*.28),173-((j*3+t*.28)%42),2,2)
+  }else if(!b&&!g.after){
    sprite(c,A.frame('arrow'),g.map.width-24+Math.sin(t*.09)*2,211)
    if(g.id===1||g.id===2)sprite(c,A.frame('arrow'),17,211,-1)
   }

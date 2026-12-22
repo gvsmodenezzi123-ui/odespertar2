@@ -51,8 +51,9 @@ const legs=[
 const fist='kk........kkk/kbkkkkkkkkssk/klbbbbbblkyysk/kbddddddkkttk/.kkkkkkkk.kkk'
 const crouch='.....kkkkkkkkkk.../..kkkllbbbbbrrRk../.kllbbdddddkrffrk./klbbdkkkkkbkRrrRk./kbbkkbdddkdkddkk../kkkkkdddddkdkk..../..kbbkkkkkkdk...../.kkkkk....kk......'
 const costume={...ink,l:'#af71fb',m:'#ddbaff',a:'#efd9ff',w:'#fffaff',b:'#6738aa',d:'#412369',r:'#c848ff',R:'#7420c4',f:'#fcafff',c:'#fffefe'}
-function shinFrame(id,phase,awake){
- let cv=sheet(64,48),c=cv.getContext('2d'),pal=awake?costume:ink
+const sleepwear={...ink,b:'#587794',l:'#94c6d1',d:'#364e70',r:'#d4e5ee',f:'#ffffff',R:'#6483a1'}
+function shinFrame(id,phase,awake,home=false){
+ let cv=sheet(64,48),c=cv.getContext('2d'),pal=home?sleepwear:awake?costume:ink
  const piece=(shape,x,y)=>c.drawImage(bitmap(shape,pal),x,y)
  let run=id==='Run',lean=id==='Dash',hurt=id==='Hurt',att=id.startsWith('Attack'),idx=+id.at(-1)-1
  let air=id==='Jump'||id==='Fall',step=run?([1,2,3,2,1,3][phase]):lean?2:air?(id==='Jump'?4:5):att?2:hurt?5:0
@@ -65,6 +66,14 @@ function shinFrame(id,phase,awake){
  if(air)piece('kkbbdddk/kbbbddkk/kkbbdddk/kdbbbbdk',26,35)
  piece(lean?crouch:jacket,x,y)
  piece(heroHair,x+(lean?2:run?0:-1),y-12)
+ if(run){
+  const forward=phase<3
+  piece(forward?'..kkk./.klblk/kbbbdk/kddkk./kssk../.kk...':'kkk.../kblk../.kbdkk/..kdsk/...kkk',x+(forward?-4:6),y+4)
+ }
+ if(!lean&&!hurt){
+  piece('wa/a.',x+5,y-10)
+  piece('ly',x+3,y+5)
+ }
  if(att){
   let offset=idx===1?0:idx===2?4:3
   piece(fist,x+(phase===0?1:phase===1?10:6),y+offset)
@@ -132,6 +141,7 @@ class Atlas{
  constructor(){
   this.frames={};this.masks=new Map()
   for(let id of ['Idle','Run','Jump','Fall','Dash','Attack 1','Attack 2','Attack 3','Hurt']){
+   this.frames[id+'Home']=Array.from({length:id==='Run'?6:2},(_,i)=>shinFrame(id,i,false,true))
    for(let a of [0,1])this.frames[id+a]=Array.from({length:id==='Run'?6:id.startsWith('Attack')?3:2},(_,i)=>shinFrame(id,i,a))
   }
   for(let [k,v] of Object.entries({...icons,...extra}))this.frames[k]=[bitmap(v)]
@@ -141,6 +151,12 @@ class Atlas{
   this.frames.Aya=[bitmap(extra.Haru,{...ink,y:'#fedaf1',s:'#ffc095',r:'#85468e',f:'#b36caa',R:'#4b264d'})]
   this.frames.Ren=[bitmap(extra.Kuro,{...ink,b:'#4a868c',o:'#28505d',l:'#8cbca9',y:'#625083'})]
   this.frames.Yui=[bitmap(extra.Haru,{...ink,y:'#e1bcff',r:'#5e4e97',f:'#957bbb',R:'#3f3e72'})]
+  for(const who of ['Haru','Kuro']){
+   const rows=extra[who].split('/')
+   const y=who==='Haru'?6:7
+   rows[y]=rows[y].replaceAll('cc','kk').replaceAll('g','k')
+   this.frames[who+'Blink']=[bitmap(rows)]
+  }
   this.frames.dragon=wyrm.map(a=>bitmap(a,scales))
  }
  frame(id,n=0){let a=this.frames[id];return a[n%a.length]}

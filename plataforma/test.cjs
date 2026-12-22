@@ -141,6 +141,11 @@ function win(g){
 }
 test('Campanha do início à fenda, exclusivamente por comandos',()=>{
  let g=new Chapter()
+ read(g);assert.equal(g.id,6)
+ for(let x of [130,221,288,449]){
+  go(g,Math.round((x-g.hero.x)/3.18));tap(g,'attack');g.tick();read(g)
+ }
+ assert.equal(g.id,7);go(g,155);read(g);go(g,65);assert.equal(g.id,4)
  read(g);go(g,145);read(g);go(g,80);read(g)
  assert.equal(g.id,5);go(g,120);read(g);assert.equal(g.id,0)
  clearRoof(g);read(g);win(g);read(g)

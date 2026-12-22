@@ -27,6 +27,10 @@ function hud(){
  if(b)text('phase','Fase '+(game.awake?2:1)+' · '+b.hp)
  $('reset').disabled=!!game.after||game.state==='TEXT'
  let talk=game.state==='TEXT'
+ const target=game.target()
+ const verb=target&&Math.abs(game.hero.x-target[1])<=33?target[3]:null
+ const act=document.querySelector('[data-k=attack]')
+ if(act.textContent!==(talk?'Seguir':verb||'Ataque'))act.textContent=talk?'Seguir':verb||'Ataque'
  $('next').hidden=!talk
  let [name,body]=talk?scenes[game.dialog][game.page]:[game.map.name+(game.awake?'   •   Voto de Sacrifício':game.id<3?'   •   Resgates '+game.people.size+'/3':''),game.hint()]
  text('name',name);text('message',body)
@@ -77,7 +81,7 @@ function start(mode,slot=null){
   game.taken=new Set(slot.taken);game.people=new Set(slot.people);game.kills=slot.kills
   game.enter(slot.id,false,true)
   if(slot.id===3)game.talk('yard')
-  if(slot.id===4)game.talk('start')
+  if(slot.id===6)game.talk('start')
  }
  resume();flush();paint.update(game);paint.draw(game);hud()
 }

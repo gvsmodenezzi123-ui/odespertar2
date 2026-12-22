@@ -2,7 +2,7 @@
 
 ## Capítulo 1 • Plataforma 2D
 
-[Jogar no navegador](https://chumon-capitulo-1-reborn.gleaminghippo129.chatgpt.site/plataforma/index.html) · A prévia online tem acesso privado.
+[Jogar a versão de plataforma do GitHub](https://htmlpreview.github.io/?https://github.com/gvsmodenezzi123-ui/odespertar2/blob/main/plataforma/index.html)
 
 [Baixar o jogo em HTML pelo GitHub](https://github.com/gvsmodenezzi123-ui/odespertar2/raw/refs/heads/main/plataforma/index.html)
 
@@ -10,7 +10,7 @@ Abra o arquivo baixado em um navegador com JavaScript habilitado. O jogo é auto
 
 ### Percurso
 
-O sonho e as chamadas de Haru abrem a história em Shibuya. Siga à direita pelo portão do Meiryo e vá até o quadro da sala 2-B. Depois do impacto, atravesse o terraço, a sala destruída e a passarela. Aproxime-se dos três colegas nas plataformas altas para resgatá-los. Os resgates e fragmentos são opcionais e concedem XP uma única vez.
+Comece na casa de Shin. Aproxime-se do ponto de exclamação e pressione J, X ou o botão de ação para atender o telefone, acender o incenso, vestir o uniforme e sair. Atravesse Dōgenzaka e a galeria de Shibuya. Siga à direita pelo portão do Meiryo e vá até o quadro da sala 2-B. Depois do impacto, atravesse o terraço, a sala destruída e a passarela. Aproxime-se dos três colegas nas plataformas altas para resgatá-los. Os resgates e fragmentos são opcionais e concedem XP uma única vez.
 
 Andar até a borda direita, sobre o piso sólido, leva à próxima sala. É possível voltar pela esquerda e treinar até entrar no pátio. Shin recupera HP ao entrar na arena. Depois da vitória, caminhe até Haru e depois até a fenda. O treino do menu inicial não modifica a campanha.
 

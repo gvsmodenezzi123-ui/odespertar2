@@ -1,9 +1,27 @@
 ROOMS.push(room('Shibuya • 07h31',590,[[0,590]],[],[],[]),room('Meiryo • 2-B',515,[[0,515]],[],[],[]))
+ROOMS.push(room('Casa de Shin • 06h24',480,[[0,480]],[],[],[]),
+ room('Dōgenzaka • 07h12',682,[[0,682]],[],[],[]))
+const morning=[
+ ['phone',130,'Atenda o celular ao lado da cama.','Atender'],
+ ['altar',221,'Acenda o incenso no altar dos seus tios.','Incenso'],
+ ['uniform',288,'Vista o uniforme no armário.','Vestir'],
+ ['leave',449,'Saia pela porta à direita.','Sair']
+]
 const scenes={
  start:[
- ['Shin Hakkai','06h24. Três chamadas da Haru. E aquela sensação de ter queimado as mãos no sonho.'],
- ['Haru','Shin? Você sumiu ontem. Tô no portão do Meiryo.'],
- ['Shin Hakkai','Pego a gravata, acendo o incenso pros meus tios e já vou.']],
+ ['Shin Hakkai','Outra vez aquele sonho. Eu estendia os braços pra alguém e… tudo pegava fogo.'],
+ ['Shin Hakkai','Meu celular. Que horas são?']],
+ phone:[
+ ['Haru','Terceira chamada, Shin. Você tá vivo?'],
+ ['Shin Hakkai','Tô. Só dormi mal.'],
+ ['Haru','Te espero no portão. E leva o cachecol. Tá frio lá fora.']],
+ altar:[
+ ['Shin Hakkai','Bom dia, tia. Bom dia, tio.'],
+ ['Shin Hakkai','Ainda acendo dois incensos. É o jeito que eu tenho de contar pra eles que tô bem.']],
+ uniform:[['Shin Hakkai','A gravata ficou torta de novo. A Haru vai perceber.']],
+ city:[
+ ['Shin Hakkai','O café da galeria já abriu. Pela janela dá pra ver a nossa mesa, a do canto.'],
+ ['Shin Hakkai','Estranho. A rua inteira tá em silêncio. Até os pássaros sumiram.']],
  gate:[
  ['Haru','Sua gravata tá torta. Vem cá.'],
  ['Shin Hakkai','Foi aquele sonho de novo. Alguém me chamava do outro lado de uma fenda.'],
@@ -47,7 +65,7 @@ const scenes={
 class Chapter extends Game{
  constructor(mode='story'){
   super();this.people=new Set();this.done=new Set();this.practice=mode!=='story'
-  if(mode==='story'){this.enter(4);this.talk('start')}
+  if(mode==='story'){this.enter(6);this.talk('start')}
   if(mode==='boss'){this.gain(134);this.enter(3)}
   if(mode==='roof')this.enter(0)
  }
@@ -74,6 +92,9 @@ class Chapter extends Game{
   }
   return []
  }
+ target(){
+  return this.id===6?morning.find(([key])=>!this.done.has(key)):null
+ }
  tick(){
   if(this.state!=='PLAY')return
   let p=this.hero
@@ -82,7 +103,16 @@ class Chapter extends Game{
    this.time++;this.roomTime++;if(p.flash)p.flash--
    Physics.move(this,i)
    this.cam=limit(p.x-203,0,this.map.width-WIDTH)
-   if(this.id===4){
+   if(this.id===6){
+    const [key,x]=this.target()
+    if(i.attack&&p.ground&&Math.abs(x-p.x)<=33){
+     if(key==='leave'){this.enter(7);return}
+     this.done.add(key);this.send('pickup');this.talk(key)
+    }
+   }else if(this.id===7){
+    if(p.x>506&&!this.done.has('city')){this.done.add('city');this.talk('city')}
+    else if(p.x>=658)this.enter(4)
+   }else if(this.id===4){
     if(p.x>142&&!this.done.has('bread')){this.done.add('bread');this.send('pickup');this.gain(10)}
     if(p.x>=389&&!this.done.has('haru')){this.done.add('haru');this.talk('gate')}
     if(p.x>=526)this.talk('alley',()=>this.enter(5))
@@ -112,6 +142,11 @@ class Chapter extends Game{
   this.talk('cost')
  }
  hint(){
+  if(this.id===6){
+   let [,x,msg,verb]=this.target()
+   return Math.abs(this.hero.x-x)<=33?verb+'  •  Toque em '+verb+' ou pressione J.':msg
+  }
+  if(this.id===7)return 'Atravesse a galeria de Shibuya até o colégio, à direita.'
   if(this.id===4)return this.done.has('haru')?'Entre no Meiryo pela direita.':this.done.has('bread')?'Kuro dividiu o pão de melão. Encontre Haru no portão.':'Siga à direita até o colégio Meiryo.'
   if(this.id===5)return 'O sino tocou. Vá até o quadro.'
   if(this.after)return this.done.has('bye')?'Atravesse a fenda à direita.':'Vá até Haru, à esquerda.'
