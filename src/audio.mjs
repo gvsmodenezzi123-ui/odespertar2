@@ -1,4 +1,4 @@
-// A única fonte de som é o pulso de diagnóstico. O Web Audio agenda os dois
+// Pulso de diagnóstico da Etapa 1. O Web Audio agenda os dois
 // sinais no seu relógio, sem depender de quantas vezes a entidade atualiza.
 export class AudioTimer {
   elapsed = 0

@@ -1,22 +1,23 @@
 import { FixedLoop, FrameDriver } from './clock.mjs'
 import { InputManager } from './input.mjs'
-import { AudioTimer } from './audio.mjs'
+import { CombatAudio } from './sound.mjs'
 import { Simulation } from './simulation.mjs'
 import { RoomView } from './view.mjs'
 
 const canvas = document.querySelector('#game')
 const loop = new FixedLoop()
 const input = new InputManager()
-const audio = new AudioTimer()
+const audio = new CombatAudio()
 const sim = new Simulation(input, audio)
-const view = new RoomView(canvas)
+const view = new RoomView(canvas,sim)
 const panel = document.querySelector('#panel')
 const metrics = document.querySelector('#metrics')
 const buttons = [...document.querySelectorAll('button[data-action]')]
 const keys = {
   ArrowUp:'up', KeyW:'up', ArrowLeft:'left', KeyA:'left',
   ArrowDown:'down', KeyS:'down', ArrowRight:'right', KeyD:'right',
-  F3:'debug', KeyG:'grid', KeyH:'boxes', KeyJ:'pulse4', KeyZ:'pulse4',
+  F3:'debug', KeyG:'grid', KeyH:'boxes', KeyJ:'attack', KeyZ:'attack', KeyX:'attack',
+  KeyK:'dash', KeyC:'dash', ShiftLeft:'dash', ShiftRight:'dash', KeyR:'restart',
   Digit3:'pulse3', Digit4:'pulse4', Digit5:'pulse5', Digit6:'pulse6'
 }
 
@@ -25,7 +26,7 @@ window.addEventListener('keydown', e => {
   if (!action || e.metaKey || e.altKey || e.ctrlKey) return
   e.preventDefault()
   if (e.repeat) return
-  if (action.startsWith('pulse')) audio.unlock()
+  if (audio.context?.state!=='running') audio.unlock()
   input.press(action, e.code)
 })
 window.addEventListener('keyup', e => {
@@ -33,20 +34,29 @@ window.addEventListener('keyup', e => {
 })
 
 function tap(action) {
-  if (action.startsWith('pulse')) audio.unlock()
+  if (audio.context?.state!=='running') audio.unlock()
   input.press(action, 'tap')
   input.release(action, 'tap')
 }
 for (const button of buttons) {
-  button.addEventListener('click', () => tap(button.dataset.action))
+  if(button.dataset.action==='attack' || button.dataset.action==='dash') {
+    button.addEventListener('pointerdown', e => {
+      e.preventDefault()
+      tap(button.dataset.action)
+    })
+    button.addEventListener('click', e => {
+      if(e.detail===0) tap(button.dataset.action)
+    })
+  } else button.addEventListener('click', () => tap(button.dataset.action))
 }
 
-// Arraste a partir de qualquer ponto do piso. Um segundo dedo pode testar o pulso.
+// Arraste a partir de qualquer ponto do piso. Um segundo dedo pode atacar.
 let drag = null
 const directions = ['left', 'right', 'up', 'down']
 canvas.addEventListener('pointerdown', e => {
   if (e.button !== 0) return
-  if (drag) { tap('pulse4'); return }
+  if (audio.context?.state!=='running') audio.unlock()
+  if (drag) { tap('attack'); return }
   canvas.setPointerCapture(e.pointerId)
   drag = { id:e.pointerId, x:e.clientX, y:e.clientY, moved:false }
 })
@@ -63,7 +73,7 @@ canvas.addEventListener('pointermove', e => {
 })
 function endDrag(e) {
   if (drag?.id !== e.pointerId) return
-  if (!drag.moved && e.type === 'pointerup') tap('pulse4')
+  if (!drag.moved && e.type === 'pointerup') tap('attack')
   drag = null
   for (const dir of directions) input.release(dir, 'drag')
 }
@@ -78,17 +88,26 @@ function resetInput() {
 window.addEventListener('blur', resetInput)
 document.addEventListener('visibilitychange', resetInput)
 
+const toggleState = { debug:'visible', grid:'grid', boxes:'hitboxes' }
+let lastFlags = -1
+
 function overlay() {
-  const { debug, player:p, hitstop } = sim
-  panel.hidden = !debug.visible
-  for (const button of buttons) {
-    const key = {debug:'visible', grid:'grid', boxes:'hitboxes'}[button.dataset.action]
-    if (key) button.setAttribute('aria-pressed', String(debug[key]))
+  const { debug, player:p, hitstop, pools } = sim
+  const flags = +debug.visible + 2*debug.grid + 4*debug.hitboxes
+  if (flags !== lastFlags) {
+    lastFlags = flags
+    panel.hidden = !debug.visible
+    for (const button of buttons) {
+      const key = toggleState[button.dataset.action]
+      if (key) button.setAttribute('aria-pressed', String(debug[key]))
+    }
   }
   if (!debug.visible) return
   metrics.textContent = [
     'FPS ' + loop.fps + '    frameMs ' + loop.frameMs.toFixed(2),
-    'hitstopFrames ' + hitstop.frames + '   ' + p.state,
+    'hitstopFrames ' + hitstop.frames + '    ' + (p.state==='ATTACK'?'G'+p.combo+' '+p.phase:p.state),
+    'Ativas ' + (1+pools.activeCount) + '    poolMisses ' + pools.poolMisses,
+    'Mobs ' + pools.mobs.activeCount + '    Projéteis ' + pools.shots.activeCount,
     'pos(' + p.x.toFixed(1) + ', ' + p.y.toFixed(1) + ')'
   ].join('\n')
 }

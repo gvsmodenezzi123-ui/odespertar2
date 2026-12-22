@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>O Despertar do Mensageiro do Fim — Etapa 1</title>
+  <title>O Despertar do Mensageiro do Fim — Etapa 2</title>
   <style>
     * { box-sizing:border-box }
     body { margin:0; background:#0c121d; color:#e9f3ff; height:100vh; height:100dvh;
@@ -15,27 +15,42 @@
       font-weight:bold; padding:5px 9px; border-radius:4px; cursor:pointer; min-height:32px }
     button[aria-pressed=true] { color:#082930; background:#83eedc; border-color:#aaffed }
     button:focus-visible { outline:2px solid #ffb371 }
-    #toggle { position:absolute; right:max(8px,env(safe-area-inset-right)); top:8px; min-width:42px }
-    #panel { position:absolute; top:8px; left:max(8px,env(safe-area-inset-left)); padding:10px;
+    #toggle { position:absolute; right:4px; top:4px; min-width:32px; font-size:11px; padding:4px }
+    #panel { position:absolute; top:21%; z-index:1; opacity:.94; left:max(8px,env(safe-area-inset-left)); padding:10px;
       background:#0c1524f5; border:1px solid #53687c; border-radius:5px; font-size:clamp(11px,1.4vw,15px) }
     #metrics { margin:0 0 7px; font:inherit; color:#acf3df }
     #controls { display:flex; gap:5px }
     small { display:block; color:#b3c7db; margin-top:6px; font-size:.92em }
     @media(max-width:520px){ #panel{padding:6px} button{padding:3px 6px} }
+    #pad { display:none; position:absolute; bottom:max(5px,env(safe-area-inset-bottom)); right:max(8px,env(safe-area-inset-right)); gap:10px }
+    #pad button { touch-action:none; min-width:53px; padding:0 9px; height:clamp(40px,9vw,60px);
+      border-radius:20px; font-size:12px; background:#16314ed9; border:2px solid #77dbe4 }
+    #pad button:last-child { border-color:#ffbd8e; background:#652c40de }
+    #pad button:active { background:#efaa70; color:#141727 }
+    @media(pointer:coarse),(max-width:740px){ #pad{display:flex} }
+    @media(orientation:portrait) and (max-width:740px){
+      #pad { top:calc(100% + 12px); bottom:auto }
+      #panel { top:auto; bottom:calc(100% + 6px) }
+    }
+    @media(max-height:390px){ #panel{font-size:10px;padding:6px} #pad{bottom:4px} }
   </style>
 </head>
 <body>
   <main>
-    <canvas id="game" width="480" height="270" aria-label="Sala de teste. Use WASD, as setas ou arraste para andar. F3 abre o diagnóstico."></canvas>
+    <canvas id="game" width="480" height="270" aria-label="Colégio. J ataca, K esquiva. Use WASD, as setas ou arraste para andar. F3 abre o diagnóstico."></canvas>
     <button type="button" id="toggle" data-action="debug" aria-controls="panel" aria-pressed="false">F3</button>
+    <nav id="pad" aria-label="Combate">
+      <button type="button" data-action="dash">Dash</button>
+      <button type="button" data-action="attack">Ataque</button>
+    </nav>
     <aside id="panel" hidden>
       <pre id="metrics"></pre>
       <div id="controls">
         <button type="button" data-action="boxes">H · Hitbox</button>
         <button type="button" data-action="grid">G · Grade</button>
-        <button type="button" data-action="pulse4">J · Pulso</button>
+        <button type="button" data-action="pulse4">4 · Pulso</button>
       </div>
-      <small>WASD, setas ou arraste · 3–6 quadros</small>
+      <small>WASD ou arraste · J ataca · K esquiva</small>
     </aside>
   </main>
   <script type="module" src="./src/main.mjs"></script>

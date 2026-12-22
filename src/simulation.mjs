@@ -1,57 +1,71 @@
-import { Camera25D, RoomGrid } from './world.mjs'
 import { HitstopController } from './clock.mjs'
+import { CombatPools } from './pool.mjs'
+import { RoomManager } from './rooms.mjs'
+import { createPlayer, updatePlayer } from './combat.mjs'
+import { updateEnemies, updateShots } from './enemies.mjs'
+
+const PULSES=['pulse3','pulse4','pulse5','pulse6']
 
 export class Simulation {
-  room = new RoomGrid()
-  camera = new Camera25D(this.room.w, this.room.h)
+  rooms = new RoomManager()
+  pools = new CombatPools()
   hitstop = new HitstopController()
-  player = { kind: 'player', x: 130, y: 220, radius: 9, speed: 112,
-    facingX: 1, facingY: 0, state: 'IDLE', animation: 0 }
-  dummy = { kind: 'dummy', x: 340, y: 220, radius: 11 }
-  debug = { visible: false, grid: false, hitboxes: false }
+  player = createPlayer()
+  debug = { visible:false, grid:false, hitboxes:false }
+  get room() { return this.rooms.current }
+  get camera() { return this.room.camera }
 
-  constructor(input, audio) {
-    this.input = input
-    this.audio = audio
-    this.camera.update(0, this.player.x, this.player.y)
-  }
-
-  updatePlayer(dt) {
-    const p = this.player, input = this.input
-    // Um toque curto dentro do hitstop ainda produz um passo ao retomar.
-    const axis = action => Number(input.consumeBuffered(action) || input.isDown(action))
-    const x = axis('right') - axis('left'), y = axis('down') - axis('up')
-    const length = Math.hypot(x, y)
-    const beforeX = p.x, beforeY = p.y
-    if (length) {
-      p.facingX = x / length
-      p.facingY = y / length
-      this.room.move(p, p.facingX * p.speed * dt, p.facingY * p.speed * dt)
-    }
-    const moving = Math.hypot(p.x - beforeX, p.y - beforeY) > 1e-6
-    p.state = moving ? 'MOVE' : 'IDLE'
-    p.animation = moving ? p.animation + dt : 0
+  constructor(input,audio) {
+    this.input=input
+    this.audio=audio
+    this.rooms.enter(this,0,false,true)
   }
 
   tick(dt) {
-    const input = this.input, p = this.player
+    const input=this.input, p=this.player, debug=this.debug
     input.expire()
     this.audio.tick(dt)
-    for (const [key, flag] of [['debug', 'visible'], ['grid', 'grid'], ['boxes', 'hitboxes']]) {
-      if (input.justPressed(key)) this.debug[flag] = !this.debug[flag]
+    if (input.justPressed('debug')) {
+      debug.visible=!debug.visible
+      if (!input.justPressed('boxes')) debug.hitboxes=debug.visible
     }
-    // Pulso de bancada. Não existe sistema de ataque nesta etapa.
+    if (input.justPressed('grid')) debug.grid=!debug.grid
+    if (input.justPressed('boxes')) debug.hitboxes=!debug.hitboxes
+    if (p.flash) p.flash--
+    if (p.state==='DOWN') {
+      if (input.justPressed('restart') || input.justPressed('attack')) {
+        p.hp=p.maxHp
+        p.tension=p.maxTension
+        this.rooms.enter(this,this.room.id)
+      }
+      input.endTick()
+      return
+    }
     if (!this.hitstop.frames) {
-      for (const frames of [3, 4, 5, 6]) {
-        if (!input.consumeBuffered('pulse' + frames)) continue
-        this.hitstop.trigger(frames)
-        this.camera.addShake(p.facingX * 5, p.facingY * 5)
-        this.audio.pulse(frames)
+      for (let i=0;i<PULSES.length;i++) {
+        if (!input.consumeBuffered(PULSES[i])) continue
+        this.hitstop.trigger(i+3)
+        this.camera.addShake(p.facingX*5,p.facingY*5)
+        this.audio.pulse(i+3)
         break
       }
     }
-    if (!this.hitstop.tick()) this.updatePlayer(dt)
-    this.camera.update(dt, p.x, p.y)
+    // Flash é contado em passos do relógio, não em passos da FSM congelada.
+    const mobs=this.pools.mobs
+    for (let i=mobs.activeCount-1;i>=0;i--) {
+      const m=mobs.slots[i]
+      if (m.flash) m.flash--
+      if (m.state==='DEFEATED' && !m.flash) mobs.release(m)
+    }
+    if (!this.hitstop.tick()) {
+      this.pools.updateEffects()
+      const crossed=updatePlayer(this,dt)
+      if (!crossed && !this.hitstop.frames) {
+        updateEnemies(this,dt)
+        updateShots(this,dt)
+      }
+    }
+    this.camera.update(dt,p.x,p.y)
     input.endTick()
   }
 }
