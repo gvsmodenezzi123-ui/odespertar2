@@ -106,7 +106,7 @@ class Stage{
 class Painter{
  constructor(canvas,images){
   this.c=canvas.getContext('2d',{alpha:false});this.c.imageSmoothingEnabled=false
-  this.atlas=new Atlas();this.stage=new Stage(this.atlas,images);this.debug=false;this.time=0
+  this.atlas=new Atlas(images.cast);this.stage=new Stage(this.atlas,images);this.debug=false;this.time=0
   this.bits=new Pool(226);this.texts=new Pool(32);this.ghosts=new Pool(14)
   this.cloth=Array.from({length:11},()=>({x:0,y:0}))
   this.shake=0;this.light=0;this.glow=0
@@ -137,7 +137,8 @@ class Painter{
    else if(pool===this.bits){a.x+=a.vx;a.y+=a.vy;a.vy+=.116}
    else if(pool===this.texts)a.y-=.73
   }
-  let x=p.x-p.face*4,y=p.y-(p.dash?17:25)
+  const h=sceneHeight(g)
+  let x=p.x-p.face*h*.06,y=p.y-h*(p.dash?.46:p.walk||Math.abs(p.vx)>1?.74:.815)
   for(let i=0;i<this.cloth.length;i++){
    let pt=this.cloth[i]
    pt.x+=(x-p.face*(1.7+Math.min(.62,Math.abs(p.vx)*.2))-pt.x)*.68
@@ -171,26 +172,27 @@ class Painter{
   const c=this.c,A=this.atlas,p=g.hero,t=g.time,id=anim(p),a=p.attack
   let n=id==='Run'?Math.floor(t/4):a?a.t<a.wind?0:a.t<=a.last?1:2:Math.floor(t/20)
   let home=g.id===6&&!g.done.has('uniform')
-  let img=A.frame(id+(home?'Home':Number(g.awake)),n)
+  const height=sceneHeight(g)+(id==='Idle'?Math.round(Math.sin(this.time*.075)):0)
+  if(id==='Run')n=Math.floor(t/(home?6:4))
+  let img=A.actor(id+(home?'Home':Number(g.awake)),n,height)
   if(p.ground){tint(c,'#130c23bb',p.x-12,p.y-1,24,2);tint(c,'#1d132496',p.x-9,p.y-2,18,1)}
   for(let z of this.ghosts.slots)if(z.live){
-   c.globalAlpha=z.life*.058;sprite(c,A.mask(A.frame('Dash0'),g.awake?'#ed95ff':'#6afff4'),z.x,z.y,z.face,1.2);c.globalAlpha=1
+   c.globalAlpha=z.life*.058;sprite(c,A.mask(A.actor('Dash0',0,height),g.awake?'#ed95ff':'#6afff4'),z.x,z.y,z.face,1);c.globalAlpha=1
   }
   if(g.awake||p.dash){
    let mask=A.mask(img,g.awake?'#eb95ff':'#a6fcff')
-   for(let [x,y] of [[-1,0],[1,0],[0,-1],[0,1]])sprite(c,mask,p.x+x,p.y+y,p.face,1.2)
+   for(let [x,y] of [[-1,0],[1,0],[0,-1],[0,1]])sprite(c,mask,p.x+x,p.y+y+lift,p.face,1)
    for(let i=0;i<12;i++){
     let dy=(t+i*23)%47
     tint(c,g.awake?(i%2?'#b240fa':'#ffd7ff'):'#a6f6ff',p.x+Math.sin(i*9+t*.06)*15,p.y-dy,1,3)
    }
   }
-  if(!home)for(let i=this.cloth.length-1;i>=0;i--){
+  if(!home&&g.id<4&&id!=='Hurt')for(let i=this.cloth.length-1;i>=0;i--){
    let o=this.cloth[i];tint(c,g.awake?'#642092':'#951430',o.x-1,o.y,4,4);tint(c,g.awake?'#ec97ff':'#ff4748',o.x-1,o.y,4,2)
   }
   if(p.inv&&p.inv<34&&t%6<2&&!p.flash&&!p.dash)c.globalAlpha=.64
-  sprite(c,p.flash?A.mask(img,'#fff'):img,p.x,p.y,p.face,1.2)
+  sprite(c,p.flash?A.mask(img,'#fff'):img,p.x,p.y,p.face,1)
   c.globalAlpha=1
-  if(g.awake)tint(c,'#ffefff',p.x+p.face*8,p.y-(p.dash?20:27),3,1)
   if(a&&a.t>=a.wind-1&&a.t<=a.last+2){
    let span=a.index===2?53:40,progress=(a.t-a.wind+1)/(a.last+3-a.wind)
    for(let j=0;j<48;j++){
@@ -215,11 +217,11 @@ class Painter{
    sprite(c,A.frame(kind),x,y+7+Math.sin(t*.09)*3);if(t%50<15)sprite(c,A.frame('spark'),x+6,y-4)
   }
   for(let [who,x,y] of g.npcs()){
-   let f=A.frame(who)
+   const height=Math.round(sceneHeight(g)*({Haru:.94,Kuro:1.01,'Lúcios':1.09,Jinichi:1.08,Mori:1.05,Aya:.92,Yui:.95}[who]||1))
+   let f=A.actor(who,0,height+Math.round(Math.sin((t+x)*.066)))
    tint(c,'#1c122b77',x-10,y-1,20,2)
-   const beat=(t+x)%158
-   sprite(c,beat<6&&A.frames[who+'Blink']?A.frame(who+'Blink'):f,x,y+(beat%64<33?0:-1),p.x<x?-1:1,1.4)
-   if(g.id<3)label(c,'!',x,y-44,'#ffe77b')
+   sprite(c,f,x,y,p.x<x?-1:1)
+   if(g.id<3)label(c,'!',x,y-height-6,'#ffe77b')
   }
   if(g.after&&g.done.has('bye')){
    for(let j=0;j<49;j++){
@@ -230,7 +232,7 @@ class Painter{
   }
   if(g.id===6){
    const [,x]=g.target()
-   if(g.state==='PLAY')label(c,'!',x,149+Math.round(Math.sin(t*.1)*2),'#ffdf70')
+   if(g.state==='PLAY')label(c,'!',x,97+Math.round(Math.sin(t*.1)*2),'#ffdf70')
    if(g.done.has('altar'))for(let j=0;j<14;j++)tint(c,'#fff4e291',221+3*Math.sin(t*.05+j*.28),173-((j*3+t*.28)%42),2,2)
   }else if(!b&&!g.after){
    sprite(c,A.frame('arrow'),g.map.width-24+Math.sin(t*.09)*2,211)

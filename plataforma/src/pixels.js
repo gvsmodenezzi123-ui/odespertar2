@@ -10,78 +10,6 @@ function bitmap(rows,pal=ink){
  }
  return cv
 }
-const heroHair=[
- '.........kk....k...',
- '.....k..kwk..kwk...',
- '...kkk.kwwkkkwwk..k',
- '...kwwkwwwwwwwwkkwk',
- 'k..kwwwwwwwwwwwwakk',
- 'kwwwwwwwwwwwwaawwk.',
- '.kawwwwaawwwawwwwwk',
- 'kkmawwawwwmawwaakk.',
- '..klamaawkmwwkakk..',
- '.kklmaamkttakkssk..',
- '...kkmasstsokkcck..',
- '....klktstsssssssk.',
- '.....kkkttssstssk..',
- '.......kkottsssk...',
- '..........kkkkk....']
-const jacket=[
- '...kkRRRRRRkk..',
- '..kRffrrrfrrRk.',
- '..krrRRRRRrrkk.',
- '.kkbbbbkawkk...',
- 'klmlblbkwsbdk..',
- 'kllbbdbkbwkdkk.',
- 'kbddkkbkdwkbsk.',
- 'kdodkddkdykktk.',
- 'kksskdbokwkdk..',
- '.kttkdkbkwkdk..',
- '.kkkddbbkkbdkk.',
- '.kddokkoykkddk.',
- 'kdbbkkdddddkkk.',
- 'kkkkkkkkkkkk...']
-const legs=[
- '..kkbbkddkk.../..kbldkkbdk.../..kbbdk.kbdk../.kdbdk..kddk../.kdddk..kddk../.kkokk..kkokk./krRrkk..kRrrkk/krwwk...kwwwwk/kkkkk...kkkkkk',
- '...kkkddddkk...../..kbbbdkkdbbkk.../..kbbdk..kllbk.../.kdbdk...kddkk.../.kbdk...kdbkk..../krrk....krkk...../kwk.....krrrk..../kk......kwwwk..../........kkkkk....',
- '....kkbbdkddkk...../...kdbbdkkbbbk...../..kdbbdk..kbbbk..../.kdddk.....kdbbk.../krRkk......kdddk.../kwrk........krrkk../kk...........kwwwk./..............kkkk.',
- '..kkddkddkk../..kbbkdbbk.../..kddkkdk..../.kdrkkbdk..../.kwwkkdbk..../..kk.kddk..../.....krRrk.../.....kwwwk.../.....kkkkk...',
- '..kkbbddkk...../..kbbkkdblkk.../.kddk.kbbbdk.../.kddk..kkddk.../krrk....kRrk.../kwk.....kwwkk../kk.......kkk...',
- '....kkbdddkk..../..kkbbbdkkbdk.../.kbbddkkkbbdk.../krrkk..kdddk..../kwk....krRrkk.../kk.....kwwwwk.../.......kkkkkk...']
-const fist='kk........kkk/kbkkkkkkkkssk/klbbbbbblkyysk/kbddddddkkttk/.kkkkkkkk.kkk'
-const crouch='.....kkkkkkkkkk.../..kkkllbbbbbrrRk../.kllbbdddddkrffrk./klbbdkkkkkbkRrrRk./kbbkkbdddkdkddkk../kkkkkdddddkdkk..../..kbbkkkkkkdk...../.kkkkk....kk......'
-const costume={...ink,l:'#af71fb',m:'#ddbaff',a:'#efd9ff',w:'#fffaff',b:'#6738aa',d:'#412369',r:'#c848ff',R:'#7420c4',f:'#fcafff',c:'#fffefe'}
-const sleepwear={...ink,b:'#587794',l:'#94c6d1',d:'#364e70',r:'#d4e5ee',f:'#ffffff',R:'#6483a1'}
-function shinFrame(id,phase,awake,home=false){
- let cv=sheet(64,48),c=cv.getContext('2d'),pal=home?sleepwear:awake?costume:ink
- const piece=(shape,x,y)=>c.drawImage(bitmap(shape,pal),x,y)
- let run=id==='Run',lean=id==='Dash',hurt=id==='Hurt',att=id.startsWith('Attack'),idx=+id.at(-1)-1
- let air=id==='Jump'||id==='Fall',step=run?([1,2,3,2,1,3][phase]):lean?2:air?(id==='Jump'?4:5):att?2:hurt?5:0
- let y=lean?32:hurt?27:26+(run?phase%2:att&&idx===2?3:id==='Idle'?phase%2:0)
- let x=run?27:lean?26:hurt?22:att?28+phase:25
- if(run&&phase>2){c.save();c.translate(64,0);c.scale(-1,1)}
- let foot=bitmap(legs[step],pal)
- c.drawImage(foot,31-Math.floor(foot.width/2)-(lean?6:0),47-foot.height)
- if(run&&phase>2)c.restore()
- if(air)piece('kkbbdddk/kbbbddkk/kkbbdddk/kdbbbbdk',26,35)
- piece(lean?crouch:jacket,x,y)
- piece(heroHair,x+(lean?2:run?0:-1),y-12)
- if(run){
-  const forward=phase<3
-  piece(forward?'..kkk./.klblk/kbbbdk/kddkk./kssk../.kk...':'kkk.../kblk../.kbdkk/..kdsk/...kkk',x+(forward?-4:6),y+4)
- }
- if(!lean&&!hurt){
-  piece('wa/a.',x+5,y-10)
-  piece('ly',x+3,y+5)
- }
- if(att){
-  let offset=idx===1?0:idx===2?4:3
-  piece(fist,x+(phase===0?1:phase===1?10:6),y+offset)
-  if(idx===2&&phase===1)piece('...kkk../.kkllkk./kbbddkkk/kkkkkrrk/.....kww/......kk',x+11,y+11)
- }
- if(awake){c.fillStyle='#fff';c.fillRect(x+13+(lean?3:0),y-2,3,1)}
- return cv
-}
 const forms={
  claw:[
  '....kk...........kk.../....kyk.........kyk.../...kyfk...kk...kfy k.../...kyrk..krrk..kryk.../...kfrkkkffffkkkrrk.../....kRrrrfyyfrrrRk..../...kzRRRrrrrrRRRzk..../..kkzRokkrrrkkokzzk.../..kRzokyykkkyykkozkk../.kroookwwykywwkooork../.kRookkyyroanykkooRk../..kkookkzrrrzkkookk.../...kkRzkwskswkkRkk..../..krrkzokkkkkozkrkk.../.kfrRkddkrfrkddkrfk.../kfrRokbdkywykdbkoRrk../krRokkbddkykddbkkoRk../kRokk.oddkfkddo..koRk./kssk..koooooook..kssk./kwwk..kbbkkkbbk..kwwk./kwk..kbbdk.kdbbk..kwk./kk..kdddk...kdddk..kk./....krrk.....krrk...../...ksyyk.....kyysk..../...kkkkk.....kkkkk....'.replace('fy k','fyk').replace('any','ayy')],
@@ -99,65 +27,51 @@ const icons={
  coil:'...kkkykkk.../..kyywyywyk../.kyyyyyyssyk./kyyrkysskrssk/kyrrkrrrkrrsk/krrrkkkkkrrrk/krrkk...kkrrk/kkk.......kkk',
  ivy:'k..k.../lg.k.../.lgk.k./..k.glk/..kggk./.kgk.../glkk.../kk.k.../...gk../...kk..'
 }
-const extra={
- Haru:'.....kkkkkkk...../...kkfyyyyffkk.../..kfyysfffffrRk../.kfyffrsysrfffrk./.kfrfrsfyssrfrfk./kffkfstsssstsfRk./kfrksccssssccsRk./krrkssssssssssk../krrrktssstsstkrk./kRrrrktttttkkrrk./kRrRkbbkwkbbkRrk./kRrklbbkgkbbbkRk./kRrkbddgcgddbkRk./kRkkbddkgkddbkRk./kk.kdbbkkkbbdk.k./...kskbbdbbksk.../...kkkkddddkkk.../....kbbdbdbk...../...kbblbblbbk..../..kbbdbbbdbbbk.../..kkkkkkkkkkkk.../....kssk.kssk..../....kttk.kttk..../....kddk.kddk..../....kddk.kddk..../....kook.kook..../...kwwkk.kwwwk.../...kkkkk.kkkkk...',
- Kuro:'.....kkk...k..../....kookkkkok.../..kkobboooooikk./.koobllboooook../kobbbookbobobook/.kboooksskokokk./.koysksssstskyk./..kyscgsssgksyk./..kyssssssstkyk./...ktttsssttk.../....kkttttkk..../...klbyywyylk.../..kblbkywykbbk../..kbbdkwwwkbbk../..kbbdkwwwkbbk../..kdddkwwwkddk../..ksskkyyykssk../..kkkkddddkkkk../....kddddddk..../....kbbkkbbk..../....kbbkkbbk..../....kddkkddk..../....kddkkddk..../....kddkkddk..../....kddkkddk..../....krrkkrrk..../...kwwrkkwwwk.../...kkkkkkkkkk...'.replace('i','b')
-}
-// Paletas de NPC compartilhando a mesma silhueta-base.
-const hunter=[
- '......k.....k......',
- '.....klkk..klk.....',
- '...kklmalkkllkk....',
- '..klmlaaaamlmlkk...',
- '.klbllamlammllblk..',
- '.kbbllmlmlllbbbk...',
- '..kbblklttlkllbk...',
- '..kkoksttsskbbkk...',
- '...ktsmkssmkstk....',
- '...kstksssssktk....',
- 'kk..ktsttststkk..kk',
- 'krkkkktsssskkkkrRk.',
- '.kRrrkktttkkRrrRk..',
- '..kRRRkokokRRRkk...',
- '..kdoobkRkboddkk...',
- '.kbboddkkkddobbdk..',
- '.kbdddokykoddodbk..',
- '.kdokoobkboookodk..',
- '.kddkoddkkddokddk..',
- '.kookbkkwkkkbkook..',
- '.ktkkodyyydookktk..',
- '.kttkddkkkdddkttk..',
- '.kkkoddobooddokkk..',
- '.krodddkokdddork...',
- '.krdddkdkkkdddrk...',
- 'kRdddkdkkokkdddrk..',
- 'krokkdok.kdokkkRk..',
- 'kkk.kdok.kddk..kk..',
- '....kbbk.kbbk......',
- '....kddk.kddk......',
- '...kkook.koook.....',
- '...kkkkk.kkkkk.....']
+
+// All frames share a 160 × 128 cell and a foot anchor at (80,128).
+const sceneHeight=g=>[54,54,54,54,82,104,118,82][g.id]
 class Atlas{
- constructor(){
-  this.frames={};this.masks=new Map()
-  for(let id of ['Idle','Run','Jump','Fall','Dash','Attack 1','Attack 2','Attack 3','Hurt']){
-   this.frames[id+'Home']=Array.from({length:id==='Run'?6:2},(_,i)=>shinFrame(id,i,false,true))
-   for(let a of [0,1])this.frames[id+a]=Array.from({length:id==='Run'?6:id.startsWith('Attack')?3:2},(_,i)=>shinFrame(id,i,a))
+ constructor(cast){
+  this.frames={};this.masks=new Map();this.sizes=new Map()
+  const frames=Array.from({length:24},(_,n)=>{
+   const cv=sheet(160,128),ctx=cv.getContext('2d')
+   ctx.drawImage(cast,n%4*160,Math.floor(n/4)*128,160,128,n===11?20:0,0,160,128)
+   return cv
+  })
+  const awake=frames.slice(0,12).map((src,i)=>{
+   const cv=sheet(160,128),ctx=cv.getContext('2d')
+   ctx.drawImage(src,0,0)
+   const data=ctx.getImageData(0,0,160,128),p=data.data
+   for(let j=0;j<p.length;j+=4)if(p[j+3]&&(p[j+2]>p[j]||p[j]>p[j+1]*2)){
+    p[j]=Math.min(255,p[j]*.7+p[j+2]*.55+23);p[j+2]=Math.max(p[j+2]*1.42,p[j]*1.4)
+   }
+   ctx.putImageData(data,0,0)
+   let [x,y]=[[86,20],[105,29],[96,27],[102,28],[97,32],[92,34],[122,66],[68,43],[89,32],[88,37],[83,27],[83,32]][i]
+   ctx.fillStyle='#dd80ff';ctx.fillRect(x-2,y,7,3);ctx.fillStyle='white';ctx.fillRect(x,y,4,2)
+   return cv
+  })
+  const poses={Idle:[0],Run:[1,2,3,2],Jump:[4],Fall:[5],Dash:[6],Hurt:[7],
+   'Attack 1':[8,9,8],'Attack 2':[8,10,8],'Attack 3':[8,11,8]}
+  for(let [name,indices] of Object.entries(poses)){
+   this.frames[name+'0']=indices.map(i=>frames[i])
+   this.frames[name+'1']=indices.map(i=>awake[i])
+   this.frames[name+'Home']=(name==='Run'?[21,22,23,20]:name==='Idle'?[20]:[22]).map(i=>frames[i])
   }
-  for(let [k,v] of Object.entries({...icons,...extra}))this.frames[k]=[bitmap(v)]
+  ;['Haru','Kuro','Lúcios','Jinichi','Aya','Ren','Yui','Mori'].forEach((name,i)=>this.frames[name]=[frames[12+i]])
+  for(let [k,v] of Object.entries(icons))this.frames[k]=[bitmap(v)]
   for(let [k,v] of Object.entries(forms))this.frames[k]=v.map(s=>bitmap(s))
-  this.frames['Lúcios']=[bitmap(hunter)]
-  this.frames.Jinichi=[bitmap(hunter,{...ink,b:'#ad5132',l:'#e3833e',m:'#ffcb59',a:'#fff098'})]
-  this.frames.Aya=[bitmap(extra.Haru,{...ink,y:'#fedaf1',s:'#ffc095',r:'#85468e',f:'#b36caa',R:'#4b264d'})]
-  this.frames.Ren=[bitmap(extra.Kuro,{...ink,b:'#4a868c',o:'#28505d',l:'#8cbca9',y:'#625083'})]
-  this.frames.Yui=[bitmap(extra.Haru,{...ink,y:'#e1bcff',r:'#5e4e97',f:'#957bbb',R:'#3f3e72'})]
-  for(const who of ['Haru','Kuro']){
-   const rows=extra[who].split('/')
-   const y=who==='Haru'?6:7
-   rows[y]=rows[y].replaceAll('cc','kk').replaceAll('g','k')
-   this.frames[who+'Blink']=[bitmap(rows)]
-  }
   this.frames.dragon=wyrm.map(a=>bitmap(a,scales))
+ }
+ actor(id,n,height){
+  const img=this.frame(id,n)
+  if(!this.sizes.has(img))this.sizes.set(img,{})
+  const bank=this.sizes.get(img)
+  if(!bank[height]){
+   const cv=sheet(Math.round(height*4/3),Math.round(height*128/120)),c=cv.getContext('2d')
+   c.imageSmoothingQuality='high';c.drawImage(img,0,0,cv.width,cv.height)
+   bank[height]=cv
+  }
+  return bank[height]
  }
  frame(id,n=0){let a=this.frames[id];return a[n%a.length]}
  // Adapter for future sheets. Preserve foot anchors and nominal frame sizes.

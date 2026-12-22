@@ -83,7 +83,7 @@ class Chapter extends Game{
  }
  npcs(){
   if(this.id===4)return [['Kuro',173,233],['Haru',432,233]]
-  if(this.id===5)return [['Haru',211,233],['Kuro',114,233]]
+  if(this.id===5)return [['Haru',211,233],['Kuro',114,233],['Mori',438,233]]
   if(this.dialog==='yard')return [['Haru',114,233],['Lúcios',168,233],['Jinichi',219,233]]
   if(this.after)return [['Haru',89,233],['Lúcios',356,233],['Jinichi',398,233]]
   if(this.id<3&&!this.people.has(this.id)){
@@ -102,6 +102,7 @@ class Chapter extends Game{
    let i=this.input.snapshot()
    this.time++;this.roomTime++;if(p.flash)p.flash--
    Physics.move(this,i)
+   p.x=limit(p.x,22,this.map.width-22)
    this.cam=limit(p.x-203,0,this.map.width-WIDTH)
    if(this.id===6){
     const [key,x]=this.target()
@@ -114,7 +115,7 @@ class Chapter extends Game{
     else if(p.x>=658)this.enter(4)
    }else if(this.id===4){
     if(p.x>142&&!this.done.has('bread')){this.done.add('bread');this.send('pickup');this.gain(10)}
-    if(p.x>=389&&!this.done.has('haru')){this.done.add('haru');this.talk('gate')}
+    if(p.x>=378&&!this.done.has('haru')){this.done.add('haru');this.talk('gate')}
     if(p.x>=526)this.talk('alley',()=>this.enter(5))
    }else if(this.id===5){
     if(p.x>=338)this.talk('class',()=>this.talk('crash',()=>this.enter(0)))

@@ -53,6 +53,8 @@ Execute `node test.cjs` para os testes e `node build.cjs` para gerar o HTML. Amb
 | src/audio.js | Três camadas de música, efeitos, crossfade e redução de volume em impactos |
 | src/main.js e shell.html | Controles, HUD, menus e salvamento |
 
-Para trocar sprites, chame `paint.atlas.replace('Run0', imagem, 64, 48, 6, 0)` após criar o renderizador. Use a mesma âncora central nos pés. O sufixo 0 indica Shin normal e 1 indica o Despertar. Os nomes-base são Idle, Run, Jump, Fall, Dash, Attack 1, Attack 2, Attack 3 e Hurt. O dragão usa a chave `dragon` e quatro quadros de 172 × 108. Os WebP em art são embutidos no build. Para áudio gravado, associe um AudioBuffer a `sound.samples.hit` ou a outra chave de evento depois de iniciar o AudioContext.
+O elenco usa art/cast.webp com 24 quadros em quatro colunas, pés na base e altura de referência de 120 px. sceneHeight em src/pixels.js define as escalas de Shin para a casa (118 px), a sala de aula (104 px), a rua (82 px) e o combate (54 px). As dimensões de colisão são independentes.
+
+Para trocar sprites, chame `paint.atlas.replace('Run0', imagem, 160, 128, 4, 0)` após criar o renderizador. Use a mesma âncora central nos pés. O sufixo 0 indica Shin normal e 1 indica o Despertar. Os nomes-base são Idle, Run, Jump, Fall, Dash, Attack 1, Attack 2, Attack 3 e Hurt. O dragão usa a chave `dragon` e quatro quadros de 172 × 108. Os WebP em art são embutidos no build. Para áudio gravado, associe um AudioBuffer a `sound.samples.hit` ou a outra chave de evento depois de iniciar o AudioContext.
 
 A resolução interna é 480 × 270. A composição usa Canvas 2D diretamente e dispensa WebGL. O som é sintetizado. Esta edição condensa o cotidiano anterior à queda e concentra os resgates e a contenção em três travessias de plataforma.
