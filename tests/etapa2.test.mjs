@@ -7,7 +7,7 @@ import { InputManager } from '../src/input.mjs'
 import { AudioTimer } from '../src/audio.mjs'
 import { Simulation } from '../src/simulation.mjs'
 import { ObjectPool } from '../src/pool.mjs'
-import { DOOR_Y, SPAWN_GRACE } from '../src/rooms.mjs'
+import { DOOR_LINKS, DOOR_Y, SPAWN_GRACE, TRANSITION_MS } from '../src/rooms.mjs'
 import { FRAME_DATA, canStrike, hurtPlayer } from '../src/combat.mjs'
 import { spawnMob, TYPES, SLAM_RADIUS, SHOT_SPEED } from '../src/enemies.mjs'
 import { VisibleList } from '../src/view.mjs'
@@ -61,33 +61,98 @@ test('Pool denso reaproveita slots, detecta esgotamento e rejeita devolução du
   assert(pool.slots.every(o=>!o.live))
 })
 
-test('As três salas são alcançáveis a pé, e a parede fora da porta bloqueia',()=>{
+const Q='quarto_hakkai', C='corredor_principal', S='sala_2b', A='ala_b'
+const P='patio_interno', G='ginasio_selado'
+
+test('Grafo tem seis pares explícitos e cinco destinos visitáveis, sem desvios',()=>{
+  const {sim}=stage()
+  const graph=sim.rooms
+  assert.equal(graph.current.key,Q)
+  assert.equal(graph.rooms.length,6)
+  assert.equal(graph.byKey.get(Q).zone,'QUARTO')
+  assert.equal(graph.byKey.get(G).zone,'ARENA_BOSS')
+  for(const key of [C,S,A,P]){
+    const room=graph.byKey.get(key)
+    assert.equal(room.zone,'ESCOLA')
+    assert(room.spawns.length>0)
+  }
+  for(const key of [Q,G])assert.equal(graph.byKey.get(key).spawns.length,0)
+  assert.equal(DOOR_LINKS.length,12)
+  for(const [a,b] of [[Q,C],[C,S],[S,A],[C,A],[A,P],[P,G]]){
+    for(const [from,to] of [[a,b],[b,a]]){
+      const link=DOOR_LINKS.find(d=>d.fromRoom===from && d.toRoom===to)
+      assert(link)
+      assert.equal(!!link.locked,b===G)
+      assert.equal(typeof link.spawnX,'number')
+      assert.equal(typeof link.spawnY,'number')
+      assert(!graph.byKey.get(to).blocked(link.spawnX,link.spawnY,9))
+    }
+  }
+  assert(!graph.enter(sim,P))
+  assert(!graph.enter(sim,G))
+  assert.equal(graph.current.key,Q)
+})
+
+test('Percurso a pé até o pátio, bloqueio do ginásio e retorno pela porta correta',()=>{
   const {sim,input,p,until,frame}=stage()
   input.press('right')
-  until(()=>sim.room.id===1,260)
+  until(()=>sim.room.key===C,260)
   assert.equal(p.hp,150)
-  until(()=>sim.room.id===2,550)
+  for(const key of [S,A,P])until(()=>sim.room.key===key,550)
+  assert.equal(sim.pools.mobs.activeCount,5)
+  until(()=>p.x===sim.room.w-16,550)
+  const visits=sim.rooms.visits
+  frame(3)
+  assert(!sim.rooms.enter(sim,G))
+  assert.equal(sim.rooms.visits,visits)
+  assert.equal(sim.room.key,P)
   assert.equal(sim.pools.mobs.activeCount,5)
   input.release('right')
+  p.x=52
   p.y=300
   input.press('left')
   frame(27)
   assert.equal(p.x,16)
-  assert.equal(sim.room.id,2)
+  assert.equal(sim.room.key,P)
   input.press('up')
-  until(()=>sim.room.id===1,70)
+  until(()=>sim.room.key===A,70)
   assert.equal(p.x,sim.room.w-52)
 })
 
-test('400 travessias com disparos pendentes preservam HP, posição e identidade dos objetos',()=>{
+test('Bloqueio de 250 ms, inclusive ao forçar o retorno e sem apagar o estado',()=>{
+  let now=1000
+  const sim=new Simulation(new InputManager(()=>now),new AudioTimer())
+  const {rooms,pools,player:p}=sim
+  assert.equal(TRANSITION_MS,250)
+  assert(rooms.enter(sim,C))
+  const shot=pools.shots.acquire()
+  const mob=pools.mobs.slots[0]
+  p.x=16
+  now+=249
+  assert(!rooms.tryPass(sim,-1))
+  assert(!rooms.enter(sim,Q))
+  assert(shot.live && mob.live)
+  assert.equal(pools.shots.activeCount,1)
+  now++
+  assert(rooms.tryPass(sim,-1))
+  assert.equal(rooms.current.key,Q)
+  assert.equal(pools.activeCount,0)
+  assert.equal(p.hp,p.maxHp)
+})
+
+test('1.000 travessias com tiros pendentes preservam HP, pontos de chegada e objetos',()=>{
   const {sim,p,pools,tap,frame}=stage()
   p.hp=93
   const originals=new Set(pools.mobs.slots)
-  for(let i=0;i<100;i++) for(const id of [1,2,1,0]) {
-    const right=id>sim.room.id
-    const spawn=right?sim.rooms.rooms[id].spawnLeft:sim.rooms.rooms[id].spawnRight
+  // Cada ciclo percorre uma vez cada direção das cinco portas abertas.
+  const route=[[C,1,220],[S,1,220],[A,1,220],[P,1,220],[A,-1,220],
+               [S,-1,220],[C,-1,220],[A,1,320],[C,-1,320],[Q,-1,220]]
+  for(let i=0;i<100;i++) for(const [key,side,y] of route) {
+    const right=side>0
+    const target=sim.rooms.byKey.get(key)
+    const spawn={x:right?52:target.w-52,y}
     p.x=right?sim.room.w-17:17
-    p.y=DOOR_Y
+    p.y=y
     p.invulnerable=0
     for(const x of [p.x,spawn.x]){
       const q=pools.shots.acquire()
@@ -104,7 +169,7 @@ test('400 travessias com disparos pendentes preservam HP, posição e identidade
     }
     tap(right?'right':'left')
     frame()
-    assert.equal(sim.room.id,id)
+    assert.equal(sim.room.key,key)
     assert.equal(p.hp,93)
     assert.equal(p.invulnerable,SPAWN_GRACE)
     assert.equal(p.x,spawn.x)
@@ -121,7 +186,7 @@ test('400 travessias com disparos pendentes preservam HP, posição e identidade
       assert(!sim.room.blocked(m.x,m.y,m.radius))
       assert(Math.hypot(p.x-m.x,p.y-m.y)>p.radius+m.radius)
     }
-    frame(2)
+    frame(16)
     assert.equal(p.hp,93)
   }
   assert.equal(pools.poolMisses,0)
@@ -287,7 +352,8 @@ test('Abates manuais aumentam HP, dano e Tensão Vital, e a sala repõe o derrot
   assert.equal(pools.mobs.activeCount,1)
   p.x=17; p.y=DOOR_Y
   tap('left');frame()
-  assert.equal(sim.room.id,0)
+  assert.equal(sim.room.key,Q)
+  frame(16)
   p.x=sim.room.w-17
   tap('right');frame()
   assert.equal(pools.mobs.activeCount,3)
@@ -339,9 +405,7 @@ test('Um abate dá XP uma vez, conserva o flash e libera o slot durante o hitsto
 
 test('Os móveis não deixam o personagem atravessar os limites da sala nos cantos',()=>{
   const {sim,p}=stage()
-  for(let id=0;id<3;id++){
-    sim.rooms.enter(sim,id)
-    const room=sim.room
+  for(const room of sim.rooms.rooms){
     for(const o of room.obstacles){
       for(const side of [-1,1]){
         p.x=side<0?o.x-p.radius:o.x+o.w+p.radius
@@ -352,4 +416,26 @@ test('Os móveis não deixam o personagem atravessar os limites da sala nos cant
       }
     }
   }
+})
+
+
+test('Morrer após o atalho repõe a sala sem perder o ponto de chegada',()=>{
+  const {sim,p,pools,frame,tap}=stage()
+  assert(sim.rooms.enter(sim,C))
+  frame(16)
+  p.x=sim.room.w-17
+  p.y=320
+  tap('right')
+  frame()
+  assert.equal(sim.room.key,A)
+  const count=pools.mobs.activeCount
+  pools.mobs.release(pools.mobs.slots[0])
+  p.invulnerable=0
+  assert(hurtPlayer(sim,p.hp,1,0))
+  tap('restart')
+  frame()
+  assert.equal(sim.room.key,A)
+  assert.deepEqual([p.x,p.y],[52,320])
+  assert.equal(pools.mobs.activeCount,count)
+  assert.equal(pools.poolMisses,0)
 })

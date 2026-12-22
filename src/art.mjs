@@ -265,14 +265,28 @@ export function makeBackground(room) {
   }
   for(let j=0;j<12;j++)block(c,'rgba(17,16,29,'+(.31-j*.024)+')',0,y+j,w,1)
   block(c,'#29273e',0,h-5,w,5)
-  for(const sign of [-1,1]){
-    const x=sign>0?w-7:0
-    block(c,'#25253b',x,y,7,h-y)
-    if(sign<0?!room.left:!room.right)continue
-    block(c,'#244455',x,182,7,76)
-    block(c,'#92f4d4',x,185,7,2)
-    block(c,'#92f4d4',x,253,7,2)
-    block(c,'#61efd630',x+(sign>0?-26:7),187,26,66)
+  block(c,'#25253b',0,y,7,h-y)
+  block(c,'#25253b',w-7,y,7,h-y)
+  for(const door of room.doors) {
+    const right=door.side>0, x=right?w-7:0, top=door.y-door.half
+    const locked=door.link.locked, shortcut=door.shortcut
+    const ink=locked?'#ffae82':shortcut?'#78d3ff':'#92f4d4'
+    block(c,locked?'#633840':'#244455',x,top,7,2*door.half)
+    block(c,ink,x,top+3,7,2)
+    block(c,ink,x,door.y+door.half-5,7,2)
+    block(c,ink+'36',right?x-26:x+7,top+5,26,2*door.half-10)
+    if(locked) {
+      for(let k=0;k<5;k++) block(c,ink,x,top+11+k*13,7,3)
+    }
+    if(locked || shortcut) {
+      const label=locked?'SELADO':'ATALHO', bx=right?w-61:10
+      const by=top-19
+      block(c,'#11182b',bx,by,51,14)
+      block(c,ink,bx,by,2,14)
+      c.fillStyle=ink
+      c.font='bold 9px monospace'
+      c.fillText(label,bx+10,by+10)
+    }
   }
   return c.canvas
 }

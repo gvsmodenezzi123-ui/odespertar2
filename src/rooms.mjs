@@ -4,15 +4,39 @@ import { spawnMob } from './enemies.mjs'
 export const DOOR_Y = 220
 export const DOOR_HALF = 38
 export const SPAWN_GRACE = 54
+export const TRANSITION_MS = 250
+
+// Coordenadas no destino. O elo inverso fornece a posição da soleira de origem.
+/** @type {readonly import('./door-link.d.ts').DoorLink[]} */
+export const DOOR_LINKS = Object.freeze([
+  { fromRoom:'quarto_hakkai', toRoom:'corredor_principal', spawnX:52, spawnY:220 },
+  { fromRoom:'corredor_principal', toRoom:'quarto_hakkai', spawnX:524, spawnY:220 },
+
+  { fromRoom:'corredor_principal', toRoom:'sala_2b', spawnX:52, spawnY:220 },
+  { fromRoom:'sala_2b', toRoom:'corredor_principal', spawnX:764, spawnY:220 },
+
+  { fromRoom:'sala_2b', toRoom:'ala_b', spawnX:52, spawnY:220 },
+  { fromRoom:'ala_b', toRoom:'sala_2b', spawnX:588, spawnY:220 },
+
+  { fromRoom:'corredor_principal', toRoom:'ala_b', spawnX:52, spawnY:320 },
+  { fromRoom:'ala_b', toRoom:'corredor_principal', spawnX:764, spawnY:320 },
+
+  { fromRoom:'ala_b', toRoom:'patio_interno', spawnX:52, spawnY:220 },
+  { fromRoom:'patio_interno', toRoom:'ala_b', spawnX:716, spawnY:220 },
+
+  { fromRoom:'patio_interno', toRoom:'ginasio_selado', spawnX:52, spawnY:220, locked:true },
+  { fromRoom:'ginasio_selado', toRoom:'patio_interno', spawnX:812, spawnY:220, locked:true }
+].map(link => Object.freeze(link)))
 
 function prop(kind, x, y, w, h, height) {
   return {kind, x, y, w, h, height}
 }
 
-// As três salas ficam no mesmo campus. A faixa y=182..258 nas portas é livre.
+// O índice numérico continua identificando a textura em cache da Etapa 2.
+// A navegação depende das chaves das salas, nunca da posição no vetor.
 function schoolRooms() {
   return [
-    new SchoolRoom(0, 'Quarto do Hakkai', 576, 360, [
+    new SchoolRoom(0, 'quarto_hakkai', 'QUARTO', 'Quarto do Hakkai', 576, 360, [
       prop('bed', 28, 118, 85, 55, 15),
       prop('shelf', 156, 118, 60, 24, 45),
       prop('desk', 273, 118, 76, 42, 18),
@@ -20,17 +44,15 @@ function schoolRooms() {
       prop('plant', 397, 286, 22, 18, 30),
       prop('bench', 247, 312, 75, 20, 17)
     ], []),
-    new SchoolRoom(1, 'Sala 2-B / Corredor', 816, 402, [
-      prop('desk', 131, 150, 59, 24, 17),
-      prop('desk', 235, 150, 59, 24, 17),
-      prop('desk', 131, 283, 59, 24, 17),
-      prop('desk', 235, 283, 59, 24, 17),
+    new SchoolRoom(1, 'corredor_principal', 'ESCOLA', 'Corredor principal', 816, 402, [
+      prop('locker', 119, 118, 116, 29, 50),
+      prop('bench', 128, 298, 84, 20, 17),
       prop('pillar', 394, 118, 32, 50, 72),
       prop('pillar', 394, 304, 32, 44, 72),
       prop('locker', 525, 118, 89, 28, 50),
-      prop('bench', 622, 322, 84, 20, 17)
+      prop('plant', 588, 306, 22, 18, 30)
     ], [['rusher',250,218], ['zoner',452,261], ['bruiser',628,213]]),
-    new SchoolRoom(2, 'Ala B / Ginásio Interno', 864, 432, [
+    new SchoolRoom(2, 'patio_interno', 'ESCOLA', 'Pátio interno', 864, 432, [
       prop('bench', 117, 118, 98, 32, 17),
       prop('rack', 306, 118, 75, 36, 34),
       prop('pillar', 434, 301, 34, 38, 62),
@@ -38,25 +60,44 @@ function schoolRooms() {
       prop('bench', 638, 118, 97, 36, 17),
       prop('rack', 710, 353, 75, 26, 34)
     ], [['bruiser',241,222], ['rusher',389,327], ['zoner',521,182],
-        ['rusher',666,263], ['bruiser',777,214]])
+        ['rusher',666,263], ['bruiser',730,214]]),
+    new SchoolRoom(3, 'sala_2b', 'ESCOLA', 'Sala 2-B', 640, 402, [
+      prop('desk', 131, 150, 59, 24, 17),
+      prop('desk', 235, 150, 59, 24, 17),
+      prop('desk', 131, 283, 59, 24, 17),
+      prop('desk', 235, 283, 59, 24, 17),
+      prop('desk', 365, 283, 59, 24, 17),
+      prop('desk', 469, 283, 59, 24, 17),
+      prop('desk', 406, 118, 90, 32, 18),
+      prop('shelf', 544, 118, 60, 24, 45)
+    ], [['rusher',210,216], ['zoner',357,174], ['bruiser',458,226]]),
+    new SchoolRoom(4, 'ala_b', 'ESCOLA', 'Ala B', 768, 416, [
+      prop('locker', 85, 118, 116, 29, 50),
+      prop('bench', 142, 358, 86, 20, 17),
+      prop('pillar', 317, 118, 32, 48, 70),
+      prop('pillar', 317, 316, 32, 44, 70),
+      prop('locker', 476, 118, 87, 29, 50),
+      prop('bench', 554, 321, 78, 20, 17)
+    ], [['bruiser',215,231], ['rusher',272,340], ['zoner',455,181], ['rusher',573,267]]),
+    // Leitura do destino selado e da porta de retorno. Sem entidade de chefe.
+    new SchoolRoom(5, 'ginasio_selado', 'ARENA_BOSS', 'Ginásio selado', 640, 360, [], [])
   ]
 }
 
 export class SchoolRoom extends RoomGrid {
-  constructor(id, name, w, h, obstacles, spawns) {
+  constructor(id, key, zone, name, w, h, obstacles, spawns) {
     super()
     this.id = id
+    this.key = key
+    this.zone = zone
+    this.doors = []
     this.name = name
     this.w = w
     this.h = h
     this.obstacles = obstacles
     this.spawns = spawns
     this.camera = new Camera25D(w, h)
-    this.camera.margins.y = 92 // reserva a altura do HUD e do personagem
-    this.left = id > 0
-    this.right = id < 2
-    this.spawnLeft = {x:52, y:DOOR_Y}
-    this.spawnRight = {x:w-52, y:DOOR_Y}
+    this.camera.margins.y = 92
     this.navigation = new FlowField(this)
   }
 
@@ -144,49 +185,90 @@ class FlowField {
 
 export class RoomManager {
   rooms = schoolRooms()
-  current = this.rooms[0]
+  byKey = new Map(this.rooms.map(room => [room.key, room]))
+  current = this.byKey.get('quarto_hakkai')
   visits = 0
+  nextPassAt = 0
+  arrival = null
 
-  enter(sim, id, fromRight=false, initial=false) {
-    const room = this.rooms[id]
-    if (!room) return false
+  constructor() {
+    for (const link of DOOR_LINKS) {
+      const from = this.byKey.get(link.fromRoom)
+      const to = this.byKey.get(link.toRoom)
+      const back = DOOR_LINKS.find(other =>
+        other.fromRoom === link.toRoom && other.toRoom === link.fromRoom)
+      if (!from || !to || !back || !!link.locked !== !!back.locked) {
+        throw new Error('Porta sem par válido em ' + link.fromRoom)
+      }
+      const side = back.spawnX < from.w/2 ? -1 : 1
+      if (to.blocked(link.spawnX,link.spawnY,9) ||
+          from.doors.some(d => d.side===side && Math.abs(d.y-back.spawnY)<2*DOOR_HALF)) {
+        throw new Error('Porta sobreposta ou chegada obstruída em ' + link.fromRoom)
+      }
+      from.doors.push({
+        link, side, y:back.spawnY, half:DOOR_HALF, shortcut:back.spawnY!==DOOR_Y
+      })
+    }
+  }
+
+  // Mantém a assinatura usada pela simulação ao iniciar e ao repetir uma sala.
+  enter(sim, id, _fromRight=false, initial=false) {
+    const room = typeof id==='string' ? this.byKey.get(id) : this.rooms[id]
+    if (!room || room.zone==='ARENA_BOSS') return false
     const p = sim.player
-    const spawn = fromRight ? room.spawnRight : room.spawnLeft
-    // A troca é atômica. Nenhum objeto da sala antiga participa do novo passo.
+    const start = initial && !this.visits && room===this.current
+    const retry = room===this.current && p.state==='DOWN'
+    let link = this.arrival
+    if (!start && !retry) {
+      if (sim.input.clock() < this.nextPassAt) return false
+      const door = this.current.doors.find(d => d.link.toRoom===room.key)
+      if (!door || door.link.locked) return false
+      link = door.link
+    }
+
+    // Só uma travessia aceita pode alterar o mundo. A limpeza inclui os tiros.
     sim.pools.clear()
     sim.hitstop.frames=0
     while (sim.input.consumeBuffered('attack')) {}
     while (sim.input.consumeBuffered('dash')) {}
     this.current=room
+    this.arrival=link
     this.visits++
-    p.x=initial ? 130 : spawn.x
-    p.y=spawn.y
-    p.facingX=fromRight ? -1 : 1
+    this.nextPassAt=start ? 0 : sim.input.clock()+TRANSITION_MS
+    p.x=link?.spawnX ?? 130
+    p.y=link?.spawnY ?? DOOR_Y
+    p.facingX=p.x<room.w/2 ? 1 : -1
     p.facingY=0
     p.state='IDLE'
     p.phase='IDLE'
     p.animation=p.flash=p.vx=p.vy=p.timer=p.dashCooldown=0
     p.combo=p.chain=p.attackFrame=0
     p.queued=false
-    p.invulnerable=initial ? 0 : SPAWN_GRACE
+    p.invulnerable=start ? 0 : SPAWN_GRACE
     room.resolve(p)
     const camera=room.camera
-    camera.x=fromRight ? camera.maxX : 0
-    camera.y=0
+    camera.x=p.facingX<0 ? camera.maxX : 0
+    camera.y=room.doors.length>2 ? clamp(p.y-135,0,camera.maxY) : 0
     camera.shake.left=0
     camera.update(0,p.x,p.y)
-    for (let i=0;i<room.spawns.length;i++) {
-      const spec=room.spawns[i]
-      spawnMob(sim,spec[0],spec[1],spec[2])
+    if (room.zone==='ESCOLA') {
+      for (let i=0;i<room.spawns.length;i++) {
+        const spec=room.spawns[i]
+        spawnMob(sim,spec[0],spec[1],spec[2])
+      }
     }
     return true
   }
 
   tryPass(sim, dx) {
     const p=sim.player, room=this.current
-    if (Math.abs(p.y-DOOR_Y)>DOOR_HALF-p.radius) return false
-    if (room.left && dx<0 && p.x<=16) return this.enter(sim,room.id-1,true)
-    if (room.right && dx>0 && p.x>=room.w-16) return this.enter(sim,room.id+1)
+    const side=dx<0 && p.x<=16 ? -1 : dx>0 && p.x>=room.w-16 ? 1 : 0
+    if (!side) return false
+    for (let i=0;i<room.doors.length;i++) {
+      const door=room.doors[i]
+      if (side!==door.side || Math.abs(p.y-door.y)>door.half-p.radius) continue
+      return this.enter(sim,door.link.toRoom)
+    }
     return false
   }
 }

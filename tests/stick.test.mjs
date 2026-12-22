@@ -54,11 +54,11 @@ test('Outro dedo não rouba a direção. Ataque e dash funcionam com o analógic
   }
 })
 
-test('Percorre o corredor e para ao soltar depois de entrar na 2-B',()=>{
+test('Sai do quarto e para ao soltar no corredor principal',()=>{
   const {sim,finger}=control()
   finger('pointerdown',50,3)
   for(let i=0;i<240;i++)sim.tick(1/60)
-  assert.equal(sim.room.id,1)
+  assert.equal(sim.room.key,'corredor_principal')
   assert.equal(sim.player.y,220)
   const x=sim.player.x
   finger('pointerup')

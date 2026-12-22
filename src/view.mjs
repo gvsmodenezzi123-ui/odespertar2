@@ -1,7 +1,6 @@
 import { W, H, clamp } from './world.mjs'
-import { FRAME_DATA, DASH_COOLDOWN, STRIKE_COS } from './combat.mjs'
+import { FRAME_DATA, STRIKE_COS } from './combat.mjs'
 import { TYPES, SLAM_RADIUS } from './enemies.mjs'
-import { DOOR_Y } from './rooms.mjs'
 import { SpriteBank, makeBackground, makeProp, block, oval, line } from './art.mjs'
 
 // Lista fixa. Só objetos com algum pixel no enquadramento chegam à ordenação.
@@ -164,32 +163,15 @@ function textAt(c,str,x,y,color='#fff9e9',align='left') {
   c.fillText(str,Math.round(x),Math.round(y))
 }
 
-function meter(c,x,y,width,ratio,color) {
-  block(c,'#060f1e',x,y,width,5)
-  const fill=Math.round((width-2)*clamp(ratio,0,1))
-  block(c,color,x+1,y+1,fill,3)
-  block(c,'#fff9',x+1,y+1,fill,1)
-}
-
 function hud(c,sim) {
   const p=sim.player, room=sim.room
   c.font='bold 9px monospace'
-  block(c,'#101629ee',6,5,173,47)
-  block(c,'#58d7be',6,5,2,47)
-  textAt(c,'Shin Hakkai',13,16)
-  textAt(c,'Nv.'+p.level+'  '+p.xp+'/'+p.nextXp+' XP',173,16,'#ffcf84','right')
-  textAt(c,'HP',13,27,'#ff9193')
-  meter(c,79,22,66,p.hp/p.maxHp,'#f65d71')
-  textAt(c,p.hp,173,27,'#fff','right')
-  textAt(c,'Tensão Vital',13,37,'#d7aeff')
-  meter(c,79,32,66,p.tension/p.maxTension,'#bb82fb')
-  textAt(c,p.tension,173,37,'#fff','right')
-  textAt(c,'Dash',13,47,'#8bf7f3')
-  meter(c,79,42,66,1-p.dashCooldown/DASH_COOLDOWN,'#4adae1')
-  textAt(c,p.dashCooldown?(p.dashCooldown/60).toFixed(1):'OK',173,47,'#bcffff','right')
-  const w=Math.ceil(c.measureText(room.name).width)+20
-  block(c,'#111830e8',434-w,5,w,19)
-  textAt(c,room.name,424,18,'#ffe5b8','right')
+  const zoneWidth=Math.ceil(c.measureText(room.zone).width)+16
+  const width=zoneWidth+Math.ceil(c.measureText(room.name).width)+18
+  block(c,'#101629ee',6,5,width,20)
+  block(c,'#83eedc',6,5,zoneWidth,20)
+  textAt(c,room.zone,14,18,'#0b2832')
+  textAt(c,room.name,zoneWidth+14,18,'#fff0d4')
   if(!p.hp){
     block(c,'#080c1edd',110,107,260,56)
     c.font='bold 13px monospace'
@@ -200,18 +182,25 @@ function hud(c,sim) {
 }
 
 function exits(c,sim) {
-  const room=sim.room, cam=sim.camera, y=clamp(DOOR_Y-cam.viewY,62,H-22)
-  for(let side=-1;side<=1;side+=2) {
-    if (side===-1?!room.left:!room.right) continue
+  const room=sim.room, cam=sim.camera
+  for(let i=0;i<room.doors.length;i++) {
+    const door=room.doors[i], side=door.side
+    const y=clamp(door.y-cam.viewY,42,H-18)
     const inView=side<0?cam.viewX<16:cam.viewX+W>=room.w-16
-    // Não cobrir os pés ao cruzar a soleira.
-    if (inView && Math.abs(sim.player.y-DOOR_Y)<35 &&
+    if (inView && Math.abs(sim.player.y-door.y)<35 &&
         (side<0?sim.player.x<38:sim.player.x>room.w-38)) continue
     const x=side===1?W-15:14
-    const ink=inView?'#b0ffdc':'#8ed6c3'
-    block(c,'#10162dcf',x-10,y-9,21,20)
-    for(let i=0;i<2;i++){
-      const u=x+side*(i*6-5)
+    const ink=door.shortcut?'#78d3ff':inView?'#b0ffdc':'#8ed6c3'
+    block(c,'#10162dec',x-10,y-9,21,20)
+    if(door.link.locked) {
+      block(c,'#ffae82',x-4,y-6,9,7)
+      block(c,'#10162d',x-2,y-4,5,4)
+      block(c,'#ffae82',x-6,y-1,13,8)
+      block(c,'#552936',x-1,y+1,3,4)
+      continue
+    }
+    for(let j=0;j<2;j++){
+      const u=x+side*(j*6-5)
       line(c,ink,u,y-4,u+side*4,y,2)
       line(c,ink,u,y+4,u+side*4,y,2)
     }

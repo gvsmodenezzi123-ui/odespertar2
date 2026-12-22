@@ -112,7 +112,7 @@ function overlay() {
   metrics.textContent = [
     'FPS ' + loop.fps + '    frameMs ' + loop.frameMs.toFixed(2),
     'hitstopFrames ' + hitstop.frames + '    ' + (p.state==='ATTACK'?'G'+p.combo+' '+p.phase:p.state),
-    'Ativas ' + (1+pools.activeCount) + '    poolMisses ' + pools.poolMisses,
+    'activeCount ' + pools.activeCount + '    poolMisses ' + pools.poolMisses,
     'Mobs ' + pools.mobs.activeCount + '    Projéteis ' + pools.shots.activeCount,
     'pos(' + p.x.toFixed(1) + ', ' + p.y.toFixed(1) + ')'
   ].join('\n')
