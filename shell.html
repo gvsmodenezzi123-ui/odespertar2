@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>O Despertar do Mensageiro do Fim — Etapa 1</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#0c121d; color:#e9f3ff; height:100vh; height:100dvh;
+      display:grid; place-items:center; overflow:hidden; font:14px/1.5 ui-monospace,monospace }
+    main { position:relative; width:min(100vw,177.77778vh); width:min(100vw,177.77778dvh);
+      aspect-ratio:16/9; touch-action:none; user-select:none; -webkit-user-select:none }
+    canvas { display:block; width:100%; height:100%; image-rendering:crisp-edges; image-rendering:pixelated }
+    button { border:1px solid #627b94; background:#142335ef; color:#ecf4ff; font:inherit;
+      font-weight:bold; padding:5px 9px; border-radius:4px; cursor:pointer; min-height:32px }
+    button[aria-pressed=true] { color:#082930; background:#83eedc; border-color:#aaffed }
+    button:focus-visible { outline:2px solid #ffb371 }
+    #toggle { position:absolute; right:max(8px,env(safe-area-inset-right)); top:8px; min-width:42px }
+    #panel { position:absolute; top:8px; left:max(8px,env(safe-area-inset-left)); padding:10px;
+      background:#0c1524f5; border:1px solid #53687c; border-radius:5px; font-size:clamp(11px,1.4vw,15px) }
+    #metrics { margin:0 0 7px; font:inherit; color:#acf3df }
+    #controls { display:flex; gap:5px }
+    small { display:block; color:#b3c7db; margin-top:6px; font-size:.92em }
+    @media(max-width:520px){ #panel{padding:6px} button{padding:3px 6px} }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="game" width="480" height="270" aria-label="Sala de teste. Use WASD, as setas ou arraste para andar. F3 abre o diagnóstico."></canvas>
+    <button type="button" id="toggle" data-action="debug" aria-controls="panel" aria-pressed="false">F3</button>
+    <aside id="panel" hidden>
+      <pre id="metrics"></pre>
+      <div id="controls">
+        <button type="button" data-action="boxes">H · Hitbox</button>
+        <button type="button" data-action="grid">G · Grade</button>
+        <button type="button" data-action="pulse4">J · Pulso</button>
+      </div>
+      <small>WASD, setas ou arraste · 3–6 quadros</small>
+    </aside>
+  </main>
+  <script type="module" src="./src/main.mjs"></script>
+</body>
+</html>
