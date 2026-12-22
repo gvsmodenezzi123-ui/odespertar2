@@ -1,12 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { FixedLoop, FIXED_DT, HitstopController } from '../src/clock.mjs'
+import { FrameDriver, FixedLoop, FIXED_DT, HitstopController } from '../src/clock.mjs'
 import { InputManager } from '../src/input.mjs'
 import { Camera25D, RoomGrid, W, H } from '../src/world.mjs'
 import { AudioTimer } from '../src/audio.mjs'
 import { Simulation } from '../src/simulation.mjs'
 
 test('01 • 60 passos por segundo e dívida limitada a 50 ms', () => {
+  // RAF normal, um segundo sem RAF e retomada com os dois sinais juntos.
+  let count = 0
+  const shared = new FixedLoop()
+  const driver = new FrameDriver(t => shared.advance(t, () => count++))
+  for (let ms=0; ms<=3000; ms++) {
+    if ((ms<=1000 || ms>=2000) && ms%10===0) driver.signal(ms,true)
+    if (ms%16===0) driver.signal(ms,false)
+  }
+  assert.equal(count,180)
   for (const hz of [30, 60, 90, 120, 144, 240]) {
     const loop = new FixedLoop()
     let ticks = 0

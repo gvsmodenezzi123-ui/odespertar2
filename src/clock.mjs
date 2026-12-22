@@ -55,3 +55,20 @@ export class HitstopController {
     return true
   }
 }
+
+// Alguns navegadores embutidos suspendem requestAnimationFrame com a página
+// ainda visível. O pulso reserva compartilha o acumulador e o relógio do RAF.
+export class FrameDriver {
+  lastRAF = -Infinity
+  lastDraw = -Infinity
+
+  constructor(frame) { this.frame = frame }
+
+  signal(now, fromRAF) {
+    if (fromRAF) this.lastRAF = now
+    else if (now - this.lastRAF < 40 || now - this.lastDraw < 12) return
+    if (now - this.lastDraw < 1) return
+    this.lastDraw = now
+    this.frame(now)
+  }
+}

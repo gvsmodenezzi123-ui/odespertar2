@@ -1,4 +1,4 @@
-import { FixedLoop } from './clock.mjs'
+import { FixedLoop, FrameDriver } from './clock.mjs'
 import { InputManager } from './input.mjs'
 import { AudioTimer } from './audio.mjs'
 import { Simulation } from './simulation.mjs'
@@ -97,6 +97,14 @@ function frame(now) {
   loop.advance(now, dt => sim.tick(dt))
   view.render(sim)
   overlay()
-  requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame)
+
+const driver = new FrameDriver(frame)
+function animate() {
+  if (!document.hidden) driver.signal(performance.now(), true)
+  requestAnimationFrame(animate)
+}
+requestAnimationFrame(animate)
+setInterval(() => {
+  if (!document.hidden) driver.signal(performance.now(), false)
+}, 16)
