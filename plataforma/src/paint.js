@@ -15,7 +15,7 @@ function label(c,msg,x,y,col='#fff9dd'){
 class Painter{
  constructor(canvas,images){
   this.c=canvas.getContext('2d',{alpha:false});this.c.imageSmoothingEnabled=false
-  this.film=new Cinema();this.atlas=new Atlas(images.cast);this.stage=new Stage(this.atlas,images);this.debug=false;this.time=0
+  this.film=new Cinema();this.atlas=new Atlas(images.cast);mountRig(this.atlas,images.colossus);this.quality=2;this.stage=new Stage(this.atlas,images);this.debug=false;this.time=0
   this.bits=new Pool(226);this.texts=new Pool(32);this.ghosts=new Pool(14)
   this.cloth=Array.from({length:11},()=>({x:0,y:0}))
   this.shake=0;this.light=0;this.glow=0
@@ -27,7 +27,8 @@ class Painter{
   let n=({jump:6,land:9,dash:13,vow:69,level:21,pickup:16,heavy:30,hit:12,hurt:17,shatter:25,roar:32,claw:6})[e.type]||0
   if(['heavy','hit','hurt'].includes(e.type))this.texts.take({x:e.x,y:e.y-38,life:29,msg:e.value,col:e.type==='hurt'?'#ff707b':e.type==='heavy'?'#ffd66a':'white'})
   if(['heavy','hurt','vow','roar'].includes(e.type))this.shake=e.type==='vow'?10:5
-  if(e.type==='heavy')this.impulse=e.dir
+  n=Math.ceil(n*[.35,.7,1][this.quality])
+  if(e.shake&&['hit','heavy'].includes(e.type)){this.shake=e.shake+1;this.impulse=e.dir}
   if(e.type==='break')n=29
   if(e.type==='vow')this.glow=22
   if(e.type==='roar')this.light=6
@@ -37,7 +38,8 @@ class Painter{
   }
  }
  update(g){
-  this.film.tick(g);this.time++
+  this.film.tick(g)
+  if(!g.hitstop)this.time++
   if(this.fade)this.fade--
   if(g.dialog==='crash')this.crash=Math.min(80,(this.crash||0)+1)
   const quake=g.boss?.state==='entry'&&g.state==='PLAY'?85-g.boss.timer:g.dialog==='crash'?this.crash:0
@@ -49,12 +51,16 @@ class Painter{
   if(this.shake)this.shake--;else this.impulse=0
   if(this.glow)this.glow--
   const p=g.hero,t=this.time
-  if(p.dash&&t%2===0)this.ghosts.take({x:p.x,y:p.y,face:p.face,life:11})
+  if(p.dash&&t%2===0&&!g.hitstop)this.ghosts.take({x:p.x,y:p.y,face:p.face,life:11})
   for(let pool of [this.bits,this.texts,this.ghosts])for(let a of pool.slots)if(a.live){
    if(--a.life<=0)a.live=false
-   else if(pool===this.bits){a.x+=a.vx;a.y+=a.vy;a.vy+=.116}
+   else if(pool===this.bits){a.x+=a.vx;a.y+=a.vy;a.vy+=.116
+    const y=floorAt(g.map,a.x)
+    if(a.y>y){a.y=y;a.vy*=-.39;a.vx*=.7}
+   }
    else if(pool===this.texts)a.y-=.73
   }
+  if(g.hitstop)return
   const h=sceneHeight(g)
   let x=p.x-p.face*h*.06,y=p.y-h*(p.dash?.46:p.walk||Math.abs(p.vx)>1?.74:.815)
   for(let i=0;i<this.cloth.length;i++){
@@ -79,13 +85,19 @@ class Painter{
     const u=x+(t%20)*b.face
     for(let sign of [-1,1])pixelLine(c,u,r.y+16,u-7*b.face,r.y+16+sign*5,'#fff2a6',2)
    }
-   if(b.move==='arco')for(let i=0;i<=b.arc.flight;i+=2){
+   if(b.move==='arco'&&g.awake)for(let i=0;i<=b.arc.flight;i+=2){
     const q=arcPoint(b.arc,i);tint(c,'#ffdd83',q.x,q.y,3,2)
    }
    if(b.move==='baforada'){
     for(let x of [r.x,r.x+r.w])for(let j=r.y;j<FLOOR-5;j+=7)tint(c,'#ffb55c',x,j,2,4)
    }
    tint(c,'#ff3c3e',r.x,r.y+1,r.w*(1-b.timer/b.start),3)
+  }
+  if(b?.move==='arco'&&['warn','cast','crush'].includes(b.state)){
+   const r=b.area
+   tint(c,'#12081ca8',r.x,FLOOR-6,r.w,6)
+   for(let j=0;j<r.w;j+=8)tint(c,'#ff9169',r.x+j,FLOOR-8,5,2)
+   if(b.state!=='warn')mark(r)
   }
   for(let s of g.shots.slots)if(s.live&&s.kind==='orb')mark(rect(s.target-32,FLOOR-35,64,35))
   for(let m of g.mobs.slots)if(m.live&&m.state==='wind'){
@@ -106,7 +118,7 @@ class Painter{
    c.globalAlpha=z.life*.058;sprite(c,A.mask(A.actor('Dash0',0,height),z.life<4?'#4453c6':z.life<8?'#aa77ff':'#6afff4'),z.x,z.y,z.face,1);c.globalAlpha=1
   }
   if(g.awake||p.dash){
-   if(g.awake){
+   if(g.awake&&this.quality>0){
     const pulse=.5+.5*Math.sin(this.time*.19)
     c.globalAlpha=.19+pulse*.22
     for(let j=0;j<img.height;j+=3)c.drawImage(A.mask(img,'#bc58ff'),0,j,img.width,3,Math.round(p.x-img.width/2+4*Math.sin(j*.3+this.time*.29)),Math.round(p.y-img.height+j-2),img.width,3)
@@ -138,8 +150,9 @@ class Painter{
   const c=this.c,t=this.time,cam=Math.round(g.cam),A=this.atlas,p=g.hero,b=g.boss
   c.save();tint(c,'#16132e',0,0,WIDTH,HEIGHT)
   if(this.shake)c.translate((t%2?1:-1)*(this.impulse?this.impulse*this.shake:1),Math.floor(Math.sin(t*14)*this.shake*.42))
-  this.film.camera(c,g);this.stage.draw(c,g,t)
+  battleCamera(this,g);this.film.camera(c,g);this.stage.draw(c,g,t,this.quality)
   c.save();c.translate(-cam,0)
+  if(b&&g.state!=='TEXT')renderRig(c,A,b)
   this.warnings(g)
   if(g.dialog==='crash')tint(c,'rgba(45,9,35,'+(this.crash||0)/140+')',cam,0,WIDTH,HEIGHT)
   for(let [x,y,kind] of g.map.items)if(!g.taken.has(g.id+'-'+x)){
@@ -152,10 +165,13 @@ class Painter{
     y-=Math.abs(Math.sin(u*Math.PI*5))*3
    }
    const height=Math.round(sceneHeight(g)*({Haru:.94,Kuro:1.01,'Lúcios':1.09,Jinichi:1.08,Mori:1.05,Aya:.92,Yui:.95}[who]||1))
-   let f=A.actor(who,0,height+Math.round(Math.sin((t+x)*.066)))
+   const state=g.ally?.state
+   let f=A.actor(who,0,Math.round(height*(state==='COVER'?.77:1))+Math.round(Math.sin((t+x)*.066)))
+   if(state==='ESCAPE'){c.globalAlpha=limit(g.ally.timer/16,0,1);y-=Math.abs(Math.sin(t*.3))*3}
    tint(c,'#1c122b77',x-10,y-1,20,2)
    sprite(c,f,x,y,p.x<x?-1:1)
-   if(g.id<3)label(c,'!',x,y-height-6,'#ffe77b')
+   c.globalAlpha=1
+   if(state==='CALL')label(c,who,x,y-height-6,'#ffe77b')
   }
   if(g.after&&g.done.has('bye')){
    for(let j=0;j<49;j++){
@@ -173,32 +189,10 @@ class Painter{
    if(g.id===1||g.id===2)sprite(c,A.frame('arrow'),17,211,-1)
   }
   obstacles(c,g,t)
-  for(const m of g.mobs.slots)if(m.live&&Math.abs(m.x-cam-240)<270)enemySprite(c,A,m,t)
-  if(b?.state==='entry'){
-   if(g.state==='PLAY'){
-    const u=1-b.timer/85
-    let shadow=c.createLinearGradient(55,0,460,0)
-    shadow.addColorStop(0,'#0f0c2200');shadow.addColorStop(1,'#0d081b')
-    c.globalAlpha=Math.sin(u*Math.PI)*.8;tint(c,shadow,0,0,480,233)
-    c.globalAlpha=1
-    if(u>.23){
-     let img=A.frame('dragon'),x=355+32*u,y=198+35*u
-     const scale=.48+.52*u
-     sprite(c,A.mask(img,'#0c0714'),x,y,1,scale)
-     if(u>.4){
-      const eyes=A.mask(A.frame('eyes'),'#bbff66')
-      sprite(c,eyes,x,y,1,scale)
-      const ex=x-67*scale,ey=y-31*scale
-      tint(c,'#74ff6f77',ex-8,ey-1,16,3);tint(c,'#deff97',ex-3,ey,6,1)
-     }
-     if(u>.72){c.globalAlpha=(u-.72)/.28;sprite(c,img,x,y,1,scale);c.globalAlpha=1}
-    }
-   }
-  }else if(b){
-   let idx=b.state==='open'?3:b.state==='warn'||b.state==='breath'?1:b.state==='rush'?2:0
-   let img=A.frame('dragon',idx)
-   tint(c,'#0d09228f',b.x-68,FLOOR-2,136,4)
-   sprite(c,b.flash?A.mask(img,'#fff'):img,b.x,b.y-(idx===2?3:0),-b.face)
+  const visible=g.mobs.slots.filter(m=>m.live&&m.x>=cam-32&&m.x<=cam+512)
+  visible.sort((l,r)=>l.y-r.y)
+  for(const m of visible)enemySprite(c,A,m,t)
+  if(b){
    if(b.state==='breath'){
     let q=b.area
     for(let j=0;j<q.w;j+=6){
@@ -220,7 +214,7 @@ class Painter{
   this.player(g);this.film.effects(c,g,A)
   if(g.state==='PLAY'&&!b){
    const person=g.npcs()[0]
-   const rescue=g.id<3&&person
+   const rescue=g.id<3&&!g.people.has(g.id)&&person
    const goal=g.after?(g.done.has('bye')?[440,'Fenda']:[89,'Haru']):
     g.id===6?[g.target()[1],g.target()[3]]:
     rescue?[person[1],person[0]+' '+g.people.size+'/3']:
@@ -238,7 +232,7 @@ class Painter{
    outline(hurtbox(p),'#68ffeb');outline(blade(p),'#fafa24')
    for(let e of g.mobs.slots)if(e.live){outline(mobBox(e),'#ff67d8');if(e.state==='wind')outline(e.aim,'orange')}
    for(let e of g.shots.slots)if(e.live)outline(e,'#ff6011')
-   if(b){if(b.state==='warn')outline(b.area,'#ffa845');outline(bossBox(b),'#ff52b8');if(b.state==='rush')outline(rect(b.x-69,FLOOR-37,138,37),'#ff9012');if(b.state==='breath')outline(b.area,'#ff9047')}
+   if(b){if(b.state==='warn')outline(b.area,'#ffa845');for(const q of b.parts)if(q.hp)outline(q.box,'#ff52b8');if(b.state==='rush')outline(rect(b.x-69,FLOOR-37,138,37),'#ff9012');if(['breath','crush'].includes(b.state))outline(b.area,'#ff9047')}
    for(let o of g.map.tiles)outline(rect(o.x,o.y,o.w,2),'#99ff9e')
   }
   c.restore()

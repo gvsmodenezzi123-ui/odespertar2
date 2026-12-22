@@ -1,10 +1,5 @@
 // Combat coordinates are anchored at the feet. Durations in 60 Hz ticks.
-const DRAIN=5.2, DRAGON_HP=4100
-const swings=[
- {wind:3,last:6,end:14,reach:42,power:1,step:2,stop:3},
- {wind:4,last:9,end:17,reach:47,power:1.27,step:1,stop:4},
- {wind:7,last:13,end:25,reach:59,power:2.28,step:5,stop:6}
-]
+const DRAGON_HP=4100
 function blade(p){
  const a=p.attack
  if(!a||a.t<a.wind||a.t>a.last)return null
@@ -13,7 +8,7 @@ function blade(p){
 }
 function spawn(g,kind,x,k,delay){
  const tile=g.map.tiles[k],max={claw:50,wing:29,archer:39,brute:96}[kind]
- return g.mobs.take({kind,tile,x,y:tile.y-(kind==='wing'?20:0),hp:max,max,face:-1,timer:delay,flash:0,stun:0,state:'watch',aim:null,kick:0,weight:{wing:.68,claw:1,archer:.9,brute:2}[kind],guard:kind==='brute'?3:0})
+ return g.mobs.take({kind,tile,x,y:tile.y-(kind==='wing'?20:0),lift:0,fall:0,hp:max,max,face:-1,timer:delay,flash:0,stun:0,state:'watch',aim:null,kick:0,weight:{wing:.68,claw:1,archer:.9,brute:2}[kind],guard:kind==='brute'?3:0})
 }
 function stageFight(g){
  g.cover=[];g.flank=null
@@ -37,7 +32,8 @@ function recoil(g,e,a){
   if(e.guard)return
   g.send('break',e)
  }
- e.kick=g.hero.face*[1.45,2.1,5.6][a.index]/e.weight
+ e.kick=g.hero.face*a.knockbackX/e.weight
+ e.fall=a.knockbackY/e.weight
  e.stun=e.kind==='brute'?27:[9,14,19][a.index]
  e.state='stagger';e.timer=12;e.aim=null
 }
@@ -50,7 +46,11 @@ function enemies(g){
  }
  for(const e of g.mobs.slots)if(e.live){
   const flying=e.kind==='wing',ranged=e.kind==='archer',heavy=e.kind==='brute'
-  if(!flying)e.y=floorAt(g.map,e.x)
+  if(e.fall||e.lift){
+   e.lift=Math.min(0,e.lift+e.fall)
+   e.fall=e.lift?e.fall+.49:0
+  }
+  if(!flying||e.stun)e.y=floorAt(g.map,e.x)+e.lift-(flying?20:0)
   if(e.stun){
    const target=e.x+e.kick
    e.x=constrain(g,target,e.x,e.y)

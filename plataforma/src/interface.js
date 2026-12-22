@@ -16,7 +16,7 @@ function gauges(c,g){
  bar(351,19,46,1-p.cd/tune.cooldown,'#64ffe4')
  if(b&&b.state!=='entry'){
   const warn=b.state==='warn'
-  const move={baforada:'Baforada',rasante:'Rasante',onda:'Cauda',arco:'Meteoro'}
+  const move={baforada:'Baforada',rasante:'Varredura',onda:'Cauda',arco:'Esmagamento'}
   label(c,'Dragão  /  Fase '+(g.awake?2:1)+(warn?'  •  '+move[b.move]:g.awake?'  •  Voto de Sacrifício':''),240,249,warn?'#ffb885':'#fff0ba')
   bar(124,255,232,b.hp/b.max,'#ff5745')
  }
@@ -55,10 +55,9 @@ class Cinema{
   }
   if(k==='cost'&&g.defeat&&t<87){
    const {x,face}=g.defeat,u=t/87
-   const img=A.frame('dragon',3)
-   c.globalAlpha=Math.max(0,1-u*2)
-   sprite(c,t%7<3?A.mask(img,'white'):img,x,FLOOR,-face)
-   c.globalAlpha=1
+   c.save();c.globalAlpha=Math.max(0,1-u*2)
+   for(const q of g.defeat.parts)drawPart(c,A,q)
+   c.restore()
    for(let i=0;i<126;i++){
     const a=i*2.4,d=u*(68+i%17*9)
     const X=x+Math.cos(a)*d,Y=178+Math.sin(a)*d+44*u*u

@@ -1,9 +1,9 @@
 // Os auxiliares deste arquivo só são executados pelo Node. Nada é incluído no jogo.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 process.chdir(__dirname)
-const {Chapter,Game,Clock,Physics,FLOOR,ROOMS,tune}=vm.runInNewContext(
- ['physics','rooms','combat','game','story'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n')+
- ';({Chapter,Game,Clock,Physics,FLOOR,ROOMS,tune})')
+const {Chapter,Game,Clock,Physics,FLOOR,ROOMS,tune,drainRate,phase,frameData,forceOf}=vm.runInNewContext(
+ ['physics','rooms','timing','rig','combat','game','story'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n')+
+ ';({Chapter,Game,Clock,Physics,FLOOR,ROOMS,tune,drainRate,phase,frameData,forceOf})')
 let passed=0
 function test(name,fn){fn();console.log('✓',name);passed++}
 function frames(g,n){for(let i=0;i<n;i++)g.tick()}
@@ -134,7 +134,7 @@ function clearRoof(g){
  console.log('trecho',g.map.name,'HP',g.hero.hp,'posição',Math.round(g.hero.x),'nível',g.hero.level)
  assert.equal(g.id,3)
 }
-function win(g,fail=""){
+function win(g,fail="",checkBreak=false){
  let elapsed=0
  let p=g.hero,seenSecond=false,actions=0
  for(let n=0;n<9000&&g.state==='PLAY';n++){
@@ -154,6 +154,10 @@ function win(g,fail=""){
   hold(g,'right',move===1);hold(g,'left',move===-1)
   if(!(fail&&g.awake)&&!p.attack&&!(b.state==='warn'&&b.timer<27)&&b.state!=='cast'&&Math.abs(dx)<86&&!(b.state==='warn'&&b.move==='baforada')&&b.state!=='breath'){tap(g,'attack');actions++}
   g.tick()
+  if(checkBreak&&g.boss){
+   const broken=g.boss.parts.find(q=>q.id.startsWith('CLAW')&&q.state==='BROKEN')
+   if(broken)return broken
+  }
   if(g.awake&&!seenSecond){seenSecond=true;console.log('fase 2',n/60,p.hp)}
   if(g.state!=='PLAY')console.log('tempo total',n/60,p.tv)
  }
@@ -177,7 +181,7 @@ test('Campanha do início à fenda, exclusivamente por comandos',()=>{
  assert.equal(g.id,7);go(g,155);read(g);go(g,65);assert.equal(g.id,4)
  read(g);go(g,145);read(g);go(g,80);read(g)
  assert.equal(g.id,5);go(g,120);read(g);assert.equal(g.id,0)
- clearRoof(g);read(g);win(g);read(g)
+ clearRoof(g);read(g);win(g);assert(g.hero.tv>=15);read(g)
  g.input.press('left');frames(g,63);read(g);go(g,145);read(g)
  assert.equal(g.state,'WON')
 })
@@ -215,5 +219,29 @@ test('Cobertura intercepta projéteis e libera a passagem ao quebrar',()=>{
  go(g,5);assert(!shot.live);assert(g.hero.x<r.x)
  for(let i=0;i<100;i++){if(!g.hero.attack)tap(g,'attack');g.tick()}
  assert(!r.hp);go(g,23);assert(g.hero.x>r.x+r.w)
+})
+test('Máquina de fases e dados de quadro do ataque',()=>{
+ const g=new Game(),p=g.hero
+ assert.deepEqual(Array.from(frameData,d=>d.hitstopFrames),[3,4,6])
+ tap(g,'attack')
+ const seen=new Set()
+ for(let i=0;i<15;i++){g.tick();seen.add(phase(p))}
+ assert.deepEqual([...seen],['WINDUP','ACTIVE','FOLLOW_THROUGH','RECOVERY','IDLE'])
+ p.inv=0;g.hurt(10);assert.equal(phase(p),'STAGGER')
+})
+test('Quebra de garra com comandos de combate e perda de força',()=>{
+ const g=new Chapter('boss'),part=win(g,'',true)
+ assert(part&&part.hp===0)
+ assert(g.boss.hp>0&&g.state==='PLAY')
+ g.boss.side=part.id.slice(-1);assert(forceOf(g.boss)<1)
+})
+test('Penalidade após 132 quadros sem acertar e piso fora da batalha',()=>{
+ const g=ready()
+ assert.equal(drainRate(g),0)
+ g.boss.hp=g.boss.max/2;g.awaken()
+ frames(g,132);assert.equal(drainRate(g),4.5)
+ g.tick();assert.equal(drainRate(g),8.1)
+ const hp=g.hero.hp;g.hero.inv=0;g.hurt(10);assert.equal(g.hero.hp,hp-10)
+ assert.equal(g.awake,true)
 })
 console.log(passed,'testes aprovados')

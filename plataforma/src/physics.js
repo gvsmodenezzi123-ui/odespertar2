@@ -48,8 +48,8 @@ class Physics {
   if(p.ground)p.grace=tune.coyote
   if(i.x&&!p.dash&&!p.attack&&!p.stun)p.face=i.x
   const a=p.attack
-  const jumpCancel=a&&a.index<2&&a.confirmed&&a.t>=a.wind&&a.t<=a.last+3
-  if(i.dash&&(!a||a.t>=a.end-5)&&!p.cd&&!p.airDash&&!p.stun){
+  const jumpCancel=a&&a.confirmed&&a.t/a.end>=a.cancelJumpAtRatio&&a.t<=a.last+3
+  if(i.dash&&(!a||a.t/a.end>=a.cancelDashAtRatio)&&!p.cd&&!p.airDash&&!p.stun){
    p.face=i.x||p.face;p.dash=tune.dash;p.cd=tune.cooldown
    p.attack=null;p.vy=0;p.airDash=!p.ground;g.send('dash',p)
   }

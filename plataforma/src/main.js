@@ -39,8 +39,8 @@ function hud(){
   port.last=index
  }
  if(paint.debug){
-  const count=game.mobs.count()+game.shots.count()+game.npcs().length+Number(!!b)+1
-  text('debugger',fps+' FPS'+'  ·  '+count+' entidades  ·  '+anim(p)+'  ·  '+(b?b.state+' '+b.move:'—')+'  ·  '+game.state+'  ·  stop '+game.hitstop+'  ·  '+['Exploração','Tensão','Ruína'][sound.state]+' · TV −'+(game.awake?DRAIN:0)+'/s · pool misses '+[game.mobs,game.shots,paint.bits,paint.texts,paint.ghosts].reduce((n,p)=>n+p.missed,0))
+  const count=game.cover.filter(r=>r.hp).length+(b?b.parts.filter(q=>q.hp).length:0)+game.mobs.count()+game.shots.count()+game.npcs().length+Number(!!b)+1
+  text('debugger',fps+' FPS'+'  ·  '+count+' entidades  ·  '+anim(p)+'  ·  '+(b?b.state+' '+b.move:'—')+'  ·  '+game.state+'  ·  stop '+game.hitstop+'  ·  '+['Exploração','Tensão','Ruína'][sound.state]+' · TV −'+drainRate(game).toFixed(1)+'/s · pool misses '+[game.mobs,game.shots,paint.stage.dust,paint.bits,paint.texts,paint.ghosts].reduce((n,p)=>n+p.missed,0))
  }
 }
 function clear(){
@@ -64,7 +64,8 @@ function menu(id,label,title,sub,detail,choices){
 function title(){
  const c=paint.c
  c.drawImage(images.gym,0,0)
- sprite(c,paint.atlas.frame('dragon',1),376,232,1,1.2)
+ const cover={x:378,state:'watch',timer:0,max:DRAGON_HP,hp:DRAGON_HP}
+ buildRig(cover);for(const i of [4,1,0,5])drawPart(c,paint.atlas,cover.parts[i])
  sprite(c,paint.atlas.actor('Idle0',0,85),273,240)
  sound.set(0)
  let buttons=[['Iniciar capítulo',()=>start('story')],['Treino de combate',training]]
@@ -94,7 +95,7 @@ function pause(){
  if(panel==='pause'){resume();return}
  if(panel)return
  menu('pause',game.map.name,'Pausa','SHIN HAKKAI','A/D move, Espaço pula, J ataca e K esquiva. Use três ataques para finalizar o combo. A esquiva protege por 200 ms. '+(game.practice?'Treino sem salvamento.':'O progresso é salvo na entrada de cada sala.'),[
- ['Retomar',resume],[sound.on?'Desligar som':'Ligar som',()=>{$('sound').click();resume()}],...(!game.after&&game.state!=='TEXT'?[['Reiniciar sala',restart]]:[]),['Menu inicial',title]])
+ ['Retomar',resume],['Efeitos · '+['Baixo','Médio','Alto'][paint.quality],()=>{paint.quality=(paint.quality+1)%3;resume()}],[sound.on?'Desligar som':'Ligar som',()=>{$('sound').click();resume()}],...(!game.after&&game.state!=='TEXT'?[['Reiniciar sala',restart]]:[]),['Menu inicial',title]])
 }
 function restart(){
  if(panel==='title'||panel==='train'||game.after||game.state==='TEXT')return

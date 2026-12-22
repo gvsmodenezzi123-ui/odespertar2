@@ -60,8 +60,6 @@ class Atlas{
   ;['Haru','Kuro','Lúcios','Jinichi','Aya','Ren','Yui','Mori'].forEach((name,i)=>this.frames[name]=[frames[12+i]])
   for(let [k,v] of Object.entries(icons))this.frames[k]=[bitmap(v)]
   for(let [k,v] of Object.entries(forms))this.frames[k]=v.map(s=>bitmap(s))
-  this.frames.dragon=wyrm.map(a=>bitmap(a,scales))
-  this.frames.eyes=[bitmap(wyrm[0].map(row=>row.replace(/[^TU]/g,'.')),scales)]
  }
  actor(id,n,height){
   const img=this.frame(id,n)

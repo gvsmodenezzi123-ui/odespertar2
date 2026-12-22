@@ -2,6 +2,9 @@
 class Stage{
  constructor(atlas,images){
   this.atlas=atlas;this.images=images;this.cache={}
+  this.dirty=new Set(ROOMS.map((_,i)=>i))
+  this.dust=new Pool(39)
+  for(let k=0;k<39;k++)this.dust.take({k})
   this.smoke=sheet(96,80)
   const c=this.smoke.getContext('2d'),rand=rng(32)
   for(let i=0;i<30;i++){
@@ -54,7 +57,7 @@ class Stage{
    }
   }
   tint(c,id>3?'#2418331c':'#1f112f3f',0,0,w,HEIGHT)
-  return this.cache[id]=cv
+  this.dirty.delete(id);return this.cache[id]=cv
  }
  gallery(c,{x,y,w}){
   for(let j=3;j<w;j+=14)tint(c,'#392139',x+j,y-21,2,21)
@@ -69,18 +72,20 @@ class Stage{
   tint(c,'#ffe4a4',x,y,w,2)
   for(let j=5;j<w;j+=16)tint(c,'#fda772',x+j,y+4,3,1)
  }
- draw(c,g,t){
+ draw(c,g,t,quality=2){
   const id=g.id,cam=Math.round(g.cam),day=id>3
-  c.drawImage(this.cache[id]||this.build(id),-cam,0)
+  c.drawImage(this.dirty.has(id)?this.build(id):this.cache[id],-cam,0)
   if(!day||g.dialog==='crash'){
-   for(let i=0;i<14;i++){
+   for(let i=0;i<[3,8,14][quality];i++){
     const a=(t*(.002+i%3*.0007)+i*.28)%1
     c.globalAlpha=Math.sin(a*Math.PI)*.47
     c.drawImage(this.smoke,Math.round(i*79-cam*(.84+i%2*.16)+Math.sin(a*4+i)*21-45),Math.round(185-a*185),135,108)
    }
    c.globalAlpha=1
   }
-  for(let k=0;k<39;k++){
+  if(!day||g.dialog==='crash')tint(c,'rgba(255,112,40,'+(.034+.023*Math.sin(t*.22)+.01*Math.sin(t*.57))+')',0,0,480,233)
+  for(const {k} of this.dust.slots){
+   if(k>=[12,23,39][quality])break
    let x=(k*73+Math.sin(t*.012+k)*12+t*.12-cam*.8+5200)%520-15
    let y=((k*61+(day?1:-1)*t*(id===6?.09:.21+k%5*.08))%232+232)%232
    tint(c,id===6?'#fff4b593':day?'#ffbddc99':k%3?'#ffa05c':'#ffe5a3',x,y,k%4?1:2,id===6?1:2)

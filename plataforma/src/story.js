@@ -88,6 +88,7 @@ class Chapter extends Game{
   if(this.id===5)return [['Haru',211,233],['Kuro',114,233],['Mori',438,233]]
   if(this.dialog==='yard')return [['Haru',114,233],['Lúcios',168,233],['Jinichi',219,233]]
   if(this.after)return [['Haru',89,233],['Lúcios',356,233],['Jinichi',398,233]]
+  if(this.id<3&&this.ally&&this.ally.state!=='SAFE')return [[this.ally.name,this.ally.x,this.ally.y]]
   if(this.id<3&&!this.people.has(this.id)){
    const x=[722,641,568][this.id],y=[233,233,176][this.id]
    return [[['Aya','Ren','Yui'][this.id],x,y]]
@@ -132,17 +133,32 @@ class Chapter extends Game{
   if(this.state!=='PLAY')return
   if(this.id===3&&old!==3&&!this.practice)this.talk('yard')
   if(this.id<3){
-   for(let [who,x,y] of this.npcs())if(Math.abs(p.x-x)<22&&Math.abs(p.y-y)<23){
+   if(!this.ally&&this.npcs().length){
+    const [name,x,y]=this.npcs()[0]
+    this.ally={name,x,y,state:'WAIT',timer:0}
+   }
+   const a=this.ally
+   if(!a||this.hitstop)return
+   if(a.state==='ESCAPE'){
+    a.x-=2.8;a.y=Math.min(floorAt(this.map,a.x),a.y+3)
+    if(!--a.timer)a.state='SAFE'
+    return
+   }
+   if(a.state==='SAFE')return
+   a.state=this.mobs.slots.some(m=>m.live&&m.state==='wind'&&Math.abs(m.x-a.x)<80)?'COVER':Math.abs(p.x-a.x)<120?'CALL':'WAIT'
+   const {name:who,x,y}=a
+   if(Math.abs(p.x-x)<22&&Math.abs(p.y-y)<23){
+    a.state='ESCAPE';a.timer=36
     this.people.add(this.id);this.send('pickup');this.gain(32);this.notify(who+' a salvo   •   +32 XP')
    }
   }
  }
  end(reason){
   if(reason!=='victory'||this.practice){super.end(reason);return}
-  this.defeat={x:this.boss.x,face:this.boss.face}
+  this.defeat={parts:this.boss.parts,x:this.boss.x,face:this.boss.face}
   this.send('roar',this.boss);this.send('crack',this.boss)
   this.send('shatter',this.boss);this.boss=null;this.awake=false;this.after=true
-  this.shots.clear();this.hero.attack=null;this.hero.tv=0;this.hitstop=0
+  this.shots.clear();this.hero.attack=null;this.hero.tv=Math.max(this.hero.tv,tension.minFloorOutsideCombat);this.hitstop=0
   Physics.place(this.hero,241,FLOOR,this.map.tiles[0]);this.hero.face=-1
   this.talk('cost')
  }
