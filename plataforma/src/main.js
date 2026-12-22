@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 function text(id,str){let el=$(id);if(el.textContent!==str)el.textContent=str}
-const sound=new Soundtrack(),clock=new Clock(),images={},storeKey='chumon.platform.chapter1'
+const sound=new Soundtrack(),clock=new Clock(),images={},storeKey='chumon.school.chapter1'
 let game,paint,panel='init',save=null,frames=0,seconds=0,fps=0,time=0
 function checkpoint(){
  if(game.practice||game.after)return
@@ -18,13 +18,6 @@ function flush(){
 }
 function hud(){
  let p=game.hero,b=game.boss
- text('health',p.hp+'/'+p.maxHP);text('vital',Math.ceil(p.tv)+'/'+p.maxTV)
- text('level','Nv. '+p.level);text('points',p.xp+'/'+p.next+' XP')
- text('cool',p.cd?(p.cd/60).toFixed(1)+'s':'Pronto')
- for(let [id,u] of [['hp',p.hp/p.maxHP],['tv',p.tv/p.maxTV],['xp',p.xp/p.next],['dash',1-p.cd/tune.cooldown],['bhp',b?b.hp/b.max:0]])$(id).style.width=limit(100*u,0,100)+'%'
- $('tv').classList.toggle('alert',game.awake&&p.tv<p.maxTV*.25)
- $('boss').hidden=!b||game.state!=='PLAY'
- if(b)text('phase','Fase '+(game.awake?2:1)+' · '+b.hp)
  $('reset').disabled=!!game.after||game.state==='TEXT'
  let talk=game.state==='TEXT'
  const target=game.target()
@@ -32,7 +25,9 @@ function hud(){
  const act=document.querySelector('[data-k=attack]')
  if(act.textContent!==(talk?'Seguir':verb||'Ataque'))act.textContent=talk?'Seguir':verb||'Ataque'
  $('next').hidden=!talk
- let [name,body]=talk?scenes[game.dialog][game.page]:[game.map.name+(game.awake?'   •   Voto de Sacrifício':game.id<3?'   •   Resgates '+game.people.size+'/3':''),game.hint()]
+ $('info').hidden=!talk
+ $('pad').hidden=talk||!!panel
+ let [name,body]=talk?scenes[game.dialog][game.page]:['','']
  text('name',name);text('message',body)
  $('info').classList.toggle('speech',talk)
  const index=talk?['Shin Hakkai','Haru','Kuro','Mori','Lúcios','Jinichi'].indexOf(name):game.awake?6:b?7:-1
@@ -45,7 +40,7 @@ function hud(){
  }
  if(paint.debug){
   const count=game.mobs.count()+game.shots.count()+game.npcs().length+Number(!!b)+1
-  text('debugger',fps+' FPS'+'  ·  '+count+' entidades  ·  '+anim(p)+'  ·  '+(b?b.state+' '+b.move:'—')+'  ·  '+game.state+'  ·  stop '+game.hitstop+'  ·  '+['Exploração','Combate','Ruína'][sound.state])
+  text('debugger',fps+' FPS'+'  ·  '+count+' entidades  ·  '+anim(p)+'  ·  '+(b?b.state+' '+b.move:'—')+'  ·  '+game.state+'  ·  stop '+game.hitstop+'  ·  '+['Exploração','Tensão','Ruína'][sound.state]+' · pool misses '+[game.mobs,game.shots,paint.bits,paint.texts,paint.ghosts].reduce((n,p)=>n+p.missed,0))
  }
 }
 function clear(){
@@ -53,6 +48,7 @@ function clear(){
  for(let el of document.querySelectorAll('.pressed'))el.classList.remove('pressed')
 }
 function menu(id,label,title,sub,detail,choices){
+ $('pad').hidden=true;$('info').hidden=true
  panel=id;clear();sound.paused=id==='pause';sound.volume()
  $('menu').hidden=false;$('menu').className=id==='title'?'front':''
  text('tag',label);text('title',title);text('subtitle',sub)
@@ -60,19 +56,24 @@ function menu(id,label,title,sub,detail,choices){
  $('choices').replaceChildren()
  for(let [s,fn] of choices){
   let el=document.createElement('button');el.textContent=s
-  el.onclick=()=>{sound.unlock();fn()};$('choices').append(el)
+  el.onclick=()=>{sound.unlock();if(panel==='title')wide();fn()};$('choices').append(el)
  }
  $('pause').disabled=id!=='pause';$('reset').disabled=['title','train','won'].includes(id)
  text('pause',id==='pause'?'Voltar':'Pausa')
 }
 function title(){
+ const c=paint.c
+ c.drawImage(images.gym,0,0)
+ sprite(c,paint.atlas.frame('dragon',1),376,232,1,1.2)
+ sprite(c,paint.atlas.actor('Idle0',0,85),273,240)
+ sound.set(0)
  let buttons=[['Iniciar capítulo',()=>start('story')],['Treino de combate',training]]
  if(save)buttons.unshift(['Continuar',()=>start('story',save)])
  menu('title','Capítulo 1   •   Shibuya','O Despertar','DO MENSAGEIRO DO FIM','',buttons)
 }
 function training(){
  menu('train','Sem alterar a campanha','Treino','CAPÍTULO 1','O Voto de Sacrifício é ativado com 25% de HP de Shin ou 50% do dragão.',[
- ['Escola em ruínas',()=>start('roof')],['Pátio do dragão',()=>start('boss')],['Voltar',title]])
+ ['Escola em ruínas',()=>start('roof')],['Ginásio do Dragão',()=>start('boss')],['Voltar',title]])
 }
 function start(mode,slot=null){
  game=new Chapter(mode)
@@ -92,8 +93,8 @@ function resume(){
 function pause(){
  if(panel==='pause'){resume();return}
  if(panel)return
- menu('pause',game.map.name,'Pausa','SHIN HAKKAI','Pule pelas plataformas e desça com Baixo + Pulo. Use três ataques para finalizar o combo. A esquiva protege por 200 ms. '+(game.practice?'Treino sem salvamento.':'O progresso é salvo na entrada de cada sala.'),[
- ['Retomar',resume],...(!game.after&&game.state!=='TEXT'?[['Reiniciar sala',restart]]:[]),['Menu inicial',title]])
+ menu('pause',game.map.name,'Pausa','SHIN HAKKAI','A/D move, Espaço pula, J ataca e K esquiva. Use três ataques para finalizar o combo. A esquiva protege por 200 ms. '+(game.practice?'Treino sem salvamento.':'O progresso é salvo na entrada de cada sala.'),[
+ ['Retomar',resume],[sound.on?'Desligar som':'Ligar som',()=>{$('sound').click();resume()}],...(!game.after&&game.state!=='TEXT'?[['Reiniciar sala',restart]]:[]),['Menu inicial',title]])
 }
 function restart(){
  if(panel==='title'||panel==='train'||game.after||game.state==='TEXT')return
@@ -141,7 +142,14 @@ function press(key){
  if(game.state==='TEXT'){if(['attack','jump'].includes(key))game.advance();return}
  game.input.press(key)
 }
+async function wide(){
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()
+  await screen.orientation?.lock?.('landscape')
+ }catch{}
+}
 function controls(){
+ $('wide').onclick=()=>document.fullscreenElement?document.exitFullscreen():wide()
  $('pause').onclick=pause;$('reset').onclick=restart
  $('next').onclick=()=>{if(game.state==='TEXT')game.advance()}
  $('sound').onclick=()=>{sound.on=!sound.on;sound.unlock();sound.volume();text('sound',sound.on?'Som ligado':'Sem som')}
@@ -179,7 +187,7 @@ async function init(){
   const im=images[k]=new Image();im.onload=ok;im.onerror=()=>bad(Error(k));im.src=url
  })))
  paint=new Painter($('play'),images);game=new Chapter()
- $('menu').style.setProperty('--cover','url("'+ART.title+'")')
+
  try{save=JSON.parse(localStorage.getItem(storeKey))}catch{}
  controls();title();scheduler()
 }

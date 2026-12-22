@@ -107,19 +107,44 @@ h1{margin:.3em 0 .075em;font:900 clamp(22px,5.6cqw,64px)/1 Georgia,serif;letter-
  #chapter{display:none}header{justify-content:center}
  .row{letter-spacing:-.3px}
 }
+
+html,body{background:#070610;overflow:hidden;margin:0;width:100%;height:100%;font-family:monospace}
+#cabinet{width:min(100dvw,177.77778dvh);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);aspect-ratio:16/9}
+#case{border-radius:0;box-shadow:none}
+#keys,#chapter,#reset,#debug,#sound{display:none}
+header{position:absolute;top:0;right:1%;height:11.8%;z-index:8;padding:0;min-height:0}
+#tools button{font: bold 2.1cqw monospace;padding:0;width:7cqw;height:4.8cqw;background:#100f24bd}
+#tools{gap:.5cqw}
+#menu.front{background:linear-gradient(90deg,#080518ee,#130e22b5 44%,transparent 74%)}
+h1,.front h1,#subtitle{font-family:monospace;font-style:normal;text-shadow:2px 3px #621738}
+.front h1{font-size:6.8cqw}
+#info{position:absolute;bottom:0;width:100%;height:23%;background:#0d0b20f5;gap:1.6cqw;padding:.85cqw 2cqw}
+#info.speech #message,#message{font:600 1.92cqw/1.22 monospace}
+#name{font:700 2cqw monospace}
+#portrait{display:block;height:100%}
+#next{font-size:1.85cqw;display:block;padding:.9cqw}
+#debugger{position:absolute;top:12%;left:0;font:1.35cqw monospace;z-index:4}
+#pad{position:absolute;pointer-events:none;inset:auto 0 2%;height:16cqw;width:100%;padding:0 1%;margin:0;opacity:.58}
+#pad section,#pad section+section{pointer-events:none;width:24cqw;height:16cqw;transform:none}
+#pad button,#pad button[data-k]{pointer-events:auto;position:absolute;font:bold 1.9cqw monospace;width:8.2cqw;height:8.2cqw;border-radius:50%;top:auto;left:auto;right:auto;bottom:auto;border-width:1px}
+#pad button[data-k=left]{left:0;bottom:5cqw}
+#pad button[data-k=right]{right:0;bottom:5cqw}
+#pad button[data-k=down]{left:8cqw;bottom:0}
+#pad button[data-k=jump]{right:8cqw;bottom:0}
+#pad button[data-k=attack]{right:0;bottom:5cqw;width:9.3cqw;height:9.3cqw}
+#pad button[data-k=dash]{left:0;bottom:6.5cqw}
+@media(orientation:portrait){#cabinet{width:min(100dvh,177.77778dvw);transform:translate(-50%,-50%) rotate(90deg)}}
+@media(pointer:coarse){#pad{display:flex}}
+#pad button.pressed{opacity:1;background:#835990}#pad button{box-shadow:none}#choices button{font-family:monospace}#menu:not(.front) #choices{grid-template-columns:repeat(2,max-content);max-width:90%}#menu:not(.front) #choices button{font-size:1.85cqw;padding:1cqw 1.5cqw}
+@media(pointer:coarse){#pad{width:min(100dvw,214dvh);left:50%;transform:translateX(-50%)} }
+@media(orientation:portrait){#pad{width:100%}}
 </style></head>
 <body>
 <main id="cabinet">
-<header><div id="chapter">CHŪMON　/　CAPÍTULO 1</div><div id="tools"><button id="sound">Som ligado</button><button id="debug">F3</button><button id="reset">Reiniciar</button><button id="pause">Pausa</button></div></header>
+<header><div id="chapter">CHŪMON　/　CAPÍTULO 1</div><div id="tools"><button id="wide" aria-label="Tela cheia">⛶</button><button id="sound">Som ligado</button><button id="debug">F3</button><button id="reset">Reiniciar</button><button id="pause">Pausa</button></div></header>
 <div id="case">
-<section class="bars">
-<div class="meter"><div class="row">Shin Hakkai <span id="health"></span></div><div class="rail"><b id="hp"></b></div></div>
-<div class="meter"><div class="row">Tensão Vital <span id="vital"></span></div><div class="rail"><b id="tv"></b></div></div>
-<div class="meter"><div class="row"><strong id="level"></strong><span id="points"></span></div><div class="rail"><b id="xp"></b></div></div>
-<div class="meter"><div class="row">Dash <span id="cool"></span></div><div class="rail"><b id="dash"></b></div></div>
-</section>
 <canvas id="play" width="480" height="270" aria-label="Jogo de plataforma de Shin Hakkai"></canvas>
-<div id="boss" hidden><strong>Executor de Aetheria</strong><div class="rail"><b id="bhp"></b></div><i id="phase"></i></div>
+
 <section id="info"><canvas id="portrait" width="96" height="96" hidden></canvas><div id="content"><div id="name"></div><div id="message"></div></div><button id="next" hidden>Seguir</button></section>
 <div id="menu"><div id="tag">Capítulo 1</div><h1 id="title">O Despertar</h1><div id="subtitle">DO MENSAGEIRO DO FIM</div><div id="detail">Preparando Shibuya…</div><div id="choices"></div></div>
 </div>

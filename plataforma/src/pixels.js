@@ -61,6 +61,7 @@ class Atlas{
   for(let [k,v] of Object.entries(icons))this.frames[k]=[bitmap(v)]
   for(let [k,v] of Object.entries(forms))this.frames[k]=v.map(s=>bitmap(s))
   this.frames.dragon=wyrm.map(a=>bitmap(a,scales))
+  this.frames.eyes=[bitmap(wyrm[0].map(row=>row.replace(/[^TU]/g,'.')),scales)]
  }
  actor(id,n,height){
   const img=this.frame(id,n)
@@ -68,7 +69,7 @@ class Atlas{
   const bank=this.sizes.get(img)
   if(!bank[height]){
    const cv=sheet(Math.round(height*4/3),Math.round(height*128/120)),c=cv.getContext('2d')
-   c.imageSmoothingQuality='high';c.drawImage(img,0,0,cv.width,cv.height)
+   c.imageSmoothingEnabled=false;c.drawImage(img,0,0,cv.width,cv.height)
    bank[height]=cv
   }
   return bank[height]

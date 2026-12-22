@@ -12,101 +12,10 @@ function sprite(c,frame,x,y,face=1,scale=1){
 function label(c,msg,x,y,col='#fff9dd'){
  c.font='bold 10px monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#161026';c.strokeText(msg,x,y);c.fillStyle=col;c.fillText(msg,x,y)
 }
-class Stage{
- constructor(atlas,images){this.atlas=atlas;this.images=images;this.cache={}}
- build(id){
-  let room=ROOMS[id],width=room.width,r=rng(493+id)
-  let ground=sheet(width,HEIGHT),far=sheet(width+60,HEIGHT),mid=sheet(width+60,HEIGHT)
-  let c=ground.getContext('2d'),b=far.getContext('2d'),a=mid.getContext('2d')
-  const bit=(id,x,y)=>c.drawImage(this.atlas.frame(id),x,y)
-  if(id===0||id===2){
-   // Silhuetas de edifícios, caixas d'água e antenas.
-   for(let x=0;x<width+50;){
-    let w=24+~~(r()*42),h=42+~~(r()*55),y=HEIGHT-h
-    tint(b,'#292040',x,y,w,h);tint(b,'#79415a',x,y,w,2)
-    tint(b,'#352947',x+5,y-6,w/2,6)
-    for(let k=0;k<8;k++)for(let j=0;j<w/8-1;j++)tint(b,r()>.76?'#bf695f':'#47304f',x+4+j*8,y+6+10*k,4,4)
-    if(r()>.42){
-     tint(b,'#211836',x+12,y-27,2,23);tint(b,'#211836',x+4,y-22,17,1);tint(b,'#ff7555',x+12,y-28,2,2)
-    }
-    x+=w+2
-   }
-   // Treliça de proteção entre pilares. Este plano se move mais que o horizonte.
-   for(let x=0;x<width+40;x+=66){
-    let y=185+Math.round(r()*8)
-    if(r()>.25){
-     for(let u=0;u<65;u+=8)for(let v=0;v<41;v+=8){
-      pixelLine(a,x+u,y+v,x+u+4,y+v+4,'#29193588');pixelLine(a,x+u+4,y+v+4,x+u+8,y+v,'#29193588')
-      pixelLine(a,x+u,y+v+8,x+u+4,y+v+4,'#29193588');pixelLine(a,x+u+4,y+v+4,x+u+8,y+v+8,'#29193588')
-     }
-     tint(a,'#362440',x,y,66,3);tint(a,'#87506a',x,y,66,1)
-    }
-    tint(a,'#241732',x,y-6,5,65);tint(a,'#59364e',x,y-5,1,64)
-   }
-   for(let x=35;x<width+40;x+=251){
-    tint(a,'#281c39',x,54,5,180);tint(a,'#804057',x,55,1,160)
-    for(let y of [64,78]){tint(a,'#271934',x-14,y,34,3);for(let k of [-10,13])tint(a,'#322142',x+k,y-5,4,5)}
-    for(let u=0;u<251;u++)for(let line=0;line<2;line++)tint(a,'#251839',x+u,62+line*12+Math.sin(u/251*Math.PI)*(24+line*4),1,1)
-   }
-  }
-  for(let {x,y,w,one} of room.tiles){
-   if(id>=4){
-    tint(c,(id===4||id===7)?'#b7918a':'#956149',x,y,w,40)
-    for(let k=0;k<4;k++)for(let j=-16;j<w;j+=33){
-     tint(c,(id===4||id===7)?'#dec9ac':'#dd9968',j+k%2*15,y+k*8,32,7)
-     tint(c,'#ffffff55',j+k%2*15,y+k*8,32,1)
-    }continue
-   }
-   let ice=one?'#ffe4a5':'#fff0c2'
-   tint(c,'#100f23',x-1,y-1,w+2,one?11:43)
-   tint(c,one?'#744561':'#53435a',x,y+1,w,one?6:9)
-   for(let j=0;j<w-3;j+=16){
-    let len=Math.min(15,w-j-1)
-    tint(c,one?'#b46e67':'#8d6e78',x+j,y+2,len,2)
-    tint(c,'#312239',x+j+3,y+5,len*.64,1)
-    if(!one){
-     tint(c,'#30253d',x+j,y+12,len,18)
-     tint(c,'#1d1a32',x+j,y+14,len,16)
-     pixelLine(c,x+j+1,y+13,x+j+len-2,y+26,'#392740',2)
-     if(r()>.5)tint(c,'#66405a',x+j,y+12,len,1)
-    }
-   }
-   tint(c,ice,x,y,w,2)
-   for(let j of [x+3,x+w-11]){
-    tint(c,'#2c1c34',j,y+2,8,7);tint(c,'#965064',j,y+2,8,2);tint(c,'#ffbf66',j+3,y+4,2,2)
-    if(one)for(let k=0;k<9;k++)tint(c,'#16142b',j+(j<x+20?k:-k),y+10+k,9-k,1)
-   }
-   if(one){if(r()>.24)bit('ivy',x+w-21,y+6)}
-   else for(let j=x+9;j<x+w-19;j+=18+Math.round(r()*39)){
-    if(r()>.29)bit('rubble',j,y-7)
-    if(r()>.6)bit('rubble',j+9,y-6)
-   }
-  }
-  return this.cache[id]={far,mid,ground}
- }
- draw(c,g,t){
-  const id=g.id,cam=Math.round(g.cam),sz=g.map.width-WIDTH
-  let layer=this.cache[id]||this.build(id)
-  const day=id>3,img=this.images[['sky','school','sky','night','street','morning','home','city'][id]]
-  if(id===2){c.save();c.translate(WIDTH,0);c.scale(-1,1)}
-  c.drawImage(img,-Math.round(sz?cam/sz*(img.width-WIDTH):id===6?0:34),0)
-  if(id===2)c.restore()
-  tint(c,day?'#261d352a':id===1?'#140d2b82':id===2?'#66102e70':'#28173840',0,0,WIDTH,HEIGHT)
-  c.drawImage(layer.far,-Math.round(cam*.39),0)
-  c.drawImage(layer.mid,-Math.round(cam*.74),0)
-  for(let k=0;k<34;k++){
-   let wind=k%2?1:-1
-   let x=(k*73+Math.sin(t*.012+k)*12+t*.18-cam*(.45+.11*(k%4))+5200)%520-15
-   let y=((k*61+(day?1:-1)*t*(.25+k%5*.09))%266+266)%266
-   tint(c,id===6?'#fff4b574':day?'#ffbddc':k%3?'#ffa05c':'#ffe5a3',x,y,k%4?1:2,2)
-  }
-  c.drawImage(layer.ground,-cam,0)
- }
-}
 class Painter{
  constructor(canvas,images){
   this.c=canvas.getContext('2d',{alpha:false});this.c.imageSmoothingEnabled=false
-  this.atlas=new Atlas(images.cast);this.stage=new Stage(this.atlas,images);this.debug=false;this.time=0
+  this.film=new Cinema();this.atlas=new Atlas(images.cast);this.stage=new Stage(this.atlas,images);this.debug=false;this.time=0
   this.bits=new Pool(226);this.texts=new Pool(32);this.ghosts=new Pool(14)
   this.cloth=Array.from({length:11},()=>({x:0,y:0}))
   this.shake=0;this.light=0;this.glow=0
@@ -114,7 +23,7 @@ class Painter{
   v.addColorStop(0,'#0b082000');v.addColorStop(1,'#08041783');tint(c,v,0,0,WIDTH,HEIGHT);this.vignette=cv
  }
  event(e){
-  if(e.type==='room'){this.bits.clear();this.texts.clear();this.ghosts.clear();this.shake=0;this.light=0;this.glow=0;for(let o of this.cloth){o.x=e.x;o.y=e.y-21}return}
+  if(e.type==='room'){this.bits.clear();this.texts.clear();this.ghosts.clear();this.fade=13;this.crash=0;this.shake=0;this.light=0;this.glow=0;for(let o of this.cloth){o.x=e.x;o.y=e.y-21}return}
   let n=({jump:6,land:9,dash:13,vow:69,level:21,pickup:16,heavy:30,hit:12,hurt:17,shatter:25,roar:32,claw:6})[e.type]||0
   if(['heavy','hit','hurt'].includes(e.type))this.texts.take({x:e.x,y:e.y-38,life:29,msg:e.value,col:e.type==='hurt'?'#ff707b':e.type==='heavy'?'#ffd66a':'white'})
   if(['heavy','hurt','vow','roar'].includes(e.type))this.shake=e.type==='vow'?10:5
@@ -126,7 +35,14 @@ class Painter{
   }
  }
  update(g){
-  this.time++
+  this.film.tick(g);this.time++
+  if(this.fade)this.fade--
+  if(g.dialog==='crash')this.crash=Math.min(80,(this.crash||0)+1)
+  const quake=g.boss?.state==='entry'&&g.state==='PLAY'?85-g.boss.timer:g.dialog==='crash'?this.crash:0
+  if(quake&&quake<80){
+   this.shake=Math.max(this.shake,2+Math.floor(quake/12))
+   if(quake%2===0)this.bits.take({x:g.cam+Math.random()*460,y:Math.random()*74,vx:Math.random()-.5,vy:2+Math.random()*4,life:35,col:quake%4?'#ecf5fb':'#a796a8'})
+  }
   if(this.light)this.light--
   if(this.shake)this.shake--
   if(this.glow)this.glow--
@@ -169,7 +85,7 @@ class Painter{
   }
  }
  player(g){
-  const c=this.c,A=this.atlas,p=g.hero,t=g.time,id=anim(p),a=p.attack
+  const c=this.c,A=this.atlas,p=g.hero,t=g.time,id=g.dialog?'Idle':anim(p),a=p.attack
   let n=id==='Run'?Math.floor(t/4):a?a.t<a.wind?0:a.t<=a.last?1:2:Math.floor(t/20)
   let home=g.id===6&&!g.done.has('uniform')
   const height=sceneHeight(g)+(id==='Idle'?Math.round(Math.sin(this.time*.075)):0)
@@ -181,7 +97,7 @@ class Painter{
   }
   if(g.awake||p.dash){
    let mask=A.mask(img,g.awake?'#eb95ff':'#a6fcff')
-   for(let [x,y] of [[-1,0],[1,0],[0,-1],[0,1]])sprite(c,mask,p.x+x,p.y+y+lift,p.face,1)
+   for(let [x,y] of [[-1,0],[1,0],[0,-1],[0,1]])sprite(c,mask,p.x+x,p.y+y,p.face,1)
    for(let i=0;i<12;i++){
     let dy=(t+i*23)%47
     tint(c,g.awake?(i%2?'#b240fa':'#ffd7ff'):'#a6f6ff',p.x+Math.sin(i*9+t*.06)*15,p.y-dy,1,3)
@@ -191,7 +107,14 @@ class Painter{
    let o=this.cloth[i];tint(c,g.awake?'#642092':'#951430',o.x-1,o.y,4,4);tint(c,g.awake?'#ec97ff':'#ff4748',o.x-1,o.y,4,2)
   }
   if(p.inv&&p.inv<34&&t%6<2&&!p.flash&&!p.dash)c.globalAlpha=.64
+  if(g.dialog==='uniform'&&this.film.age<55){
+   const line=235-145*this.film.age/55
+   c.save();c.beginPath();c.rect(0,0,480,line);c.clip()
+   sprite(c,A.actor('IdleHome',0,height),p.x,p.y,p.face)
+   c.restore();c.save();c.beginPath();c.rect(0,line,480,270);c.clip()
+  }
   sprite(c,p.flash?A.mask(img,'#fff'):img,p.x,p.y,p.face,1)
+  if(g.dialog==='uniform'&&this.film.age<55)c.restore()
   c.globalAlpha=1
   if(a&&a.t>=a.wind-1&&a.t<=a.last+2){
    let span=a.index===2?53:40,progress=(a.t-a.wind+1)/(a.last+3-a.wind)
@@ -207,16 +130,19 @@ class Painter{
   const c=this.c,t=this.time,cam=Math.round(g.cam),A=this.atlas,p=g.hero,b=g.boss
   c.save();tint(c,'#16132e',0,0,WIDTH,HEIGHT)
   if(this.shake)c.translate(t%2?1:-1,Math.floor(Math.sin(t*14)*this.shake*.42))
-  this.stage.draw(c,g,t)
+  this.film.camera(c,g);this.stage.draw(c,g,t)
   c.save();c.translate(-cam,0)
   this.warnings(g)
-  if(g.dialog==='crash'){
-   tint(c,'#f33e2455',cam,0,WIDTH,HEIGHT);sprite(c,A.frame('dragon',2),cam+273,150)
-  }
+  if(g.dialog==='crash')tint(c,'rgba(45,9,35,'+(this.crash||0)/140+')',cam,0,WIDTH,HEIGHT)
   for(let [x,y,kind] of g.map.items)if(!g.taken.has(g.id+'-'+x)){
    sprite(c,A.frame(kind),x,y+7+Math.sin(t*.09)*3);if(t%50<15)sprite(c,A.frame('spark'),x+6,y-4)
   }
   for(let [who,x,y] of g.npcs()){
+   if(g.dialog==='gate'){
+    const u=limit(this.film.age/57,0,1)
+    x+=who==='Kuro'?129*u:-20*u
+    y-=Math.abs(Math.sin(u*Math.PI*5))*3
+   }
    const height=Math.round(sceneHeight(g)*({Haru:.94,Kuro:1.01,'Lúcios':1.09,Jinichi:1.08,Mori:1.05,Aya:.92,Yui:.95}[who]||1))
    let f=A.actor(who,0,height+Math.round(Math.sin((t+x)*.066)))
    tint(c,'#1c122b77',x-10,y-1,20,2)
@@ -247,16 +173,31 @@ class Painter{
    tint(c,'#0a0c20',x-12,top,25,4);tint(c,'#ff5b5a',x-11,top+1,Math.ceil(23*m.hp/m.max),2)
    if(m.state==='wind')label(c,'!',x,top-4,'#ffdf54')
   }
-  if(b){
+  if(b?.state==='entry'){
+   if(g.state==='PLAY'){
+    const u=1-b.timer/85
+    let shadow=c.createLinearGradient(55,0,460,0)
+    shadow.addColorStop(0,'#0f0c2200');shadow.addColorStop(1,'#0d081b')
+    c.globalAlpha=Math.sin(u*Math.PI)*.8;tint(c,shadow,0,0,480,233)
+    c.globalAlpha=1
+    if(u>.23){
+     let img=A.frame('dragon'),x=355+32*u,y=198+35*u
+     const scale=.48+.52*u
+     sprite(c,A.mask(img,'#0c0714'),x,y,1,scale)
+     if(u>.4){
+      const eyes=A.mask(A.frame('eyes'),'#bbff66')
+      sprite(c,eyes,x,y,1,scale)
+      const ex=x-67*scale,ey=y-31*scale
+      tint(c,'#74ff6f77',ex-8,ey-1,16,3);tint(c,'#deff97',ex-3,ey,6,1)
+     }
+     if(u>.72){c.globalAlpha=(u-.72)/.28;sprite(c,img,x,y,1,scale);c.globalAlpha=1}
+    }
+   }
+  }else if(b){
    let idx=b.state==='open'?3:b.state==='warn'||b.state==='breath'?1:b.state==='rush'?2:0
    let img=A.frame('dragon',idx)
    tint(c,'#0d09228f',b.x-68,FLOOR-2,136,4)
    sprite(c,b.flash?A.mask(img,'#fff'):img,b.x,b.y-(idx===2?3:0),-b.face)
-   // A passarela continua visível mesmo com a asa atrás dela.
-   for(const ledge of g.map.tiles)if(ledge.one&&Math.abs(b.x-ledge.x-ledge.w/2)<130){
-    tint(c,'#251029',ledge.x,ledge.y-1,ledge.w,4)
-    tint(c,'#ffe4a5',ledge.x,ledge.y,ledge.w,2)
-   }
    if(b.state==='breath'){
     let q=b.area
     for(let j=0;j<q.w;j+=6){
@@ -275,7 +216,19 @@ class Painter{
     tint(c,'#fffbc0',s.x,FLOOR-3,s.w,3)
    }else sprite(c,A.frame('bolt'),s.x+5,s.y+9,s.vx>0?1:-1,1.32)
   }
-  this.player(g)
+  this.player(g);this.film.effects(c,g,A)
+  if(g.state==='PLAY'&&!b){
+   const person=g.npcs()[0]
+   const rescue=g.id<3&&person
+   const goal=g.after?(g.done.has('bye')?[440,'Fenda']:[89,'Haru']):
+    g.id===6?[g.target()[1],g.target()[3]]:
+    rescue?[person[1],person[0]+' '+g.people.size+'/3']:
+    [g.map.width-24,['2-B','Galeria','Ginásio','','Portão','Lousa','','Meiryo'][g.id]]
+   let dx=goal[0]-p.x
+   const pos=limit(goal[0],cam+42,cam+438)
+   label(c,(dx<-25?'◀ ':'')+goal[1]+(dx>25?' ▶':''),pos,57,'#ffe399')
+   if(rescue&&Math.abs(dx)<25&&p.y>person[2]+23)label(c,'▲',pos,72)
+  }
   for(let o of this.bits.slots)if(o.live)tint(c,o.col,o.x,o.y,2,2)
   for(let o of this.texts.slots)if(o.live)label(c,String(o.msg),o.x,o.y,o.col)
   if(this.debug){
@@ -288,8 +241,10 @@ class Painter{
   }
   c.restore()
   c.drawImage(this.vignette,0,0)
+  if(this.fade)tint(c,'rgba(12,7,24,'+this.fade/14+')',0,0,480,270)
   if(this.glow)tint(c,'rgba(195,115,255,'+this.glow*.019+')',0,0,WIDTH,HEIGHT)
   if(this.light)tint(c,'rgba(255,180,80,'+this.light*.035+')',0,0,WIDTH,HEIGHT)
   c.restore()
+  if(g.state==='PLAY')gauges(c,g)
  }
 }

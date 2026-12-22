@@ -34,8 +34,8 @@ test('Pulo curto, pulo completo e queda acelerada',()=>{
 })
 test('Coyote, entrada antes do pouso e travessia de baixo para cima',()=>{
  let g=new Game(),p=g.hero
- p.x=394;go(g,6);g.input.press('jump');g.tick();assert(p.vy<0)
- g=new Game();p=g.hero;p.x=149;g.input.press('jump')
+ g.enter(2);Physics.place(p,243,181,g.map.tiles[1]);go(g,6);g.input.press('jump');g.tick();assert(p.vy<0)
+ g=new Game();g.enter(2);p=g.hero;p.x=149;g.input.press('jump')
  frames(g,30);assert.equal(p.y,181);assert(p.ground.one)
  hold(g,'jump',false);hold(g,'down',true);g.input.press('jump');g.tick()
  assert(p.y>181&&!p.ground);hold(g,'down',false);hold(g,'jump',false)
@@ -47,19 +47,35 @@ test('Dash invulnerável por exatamente 12 quadros, depois recebe o dano',()=>{
  for(let i=0;i<12;i++){g.tick();g.hurt(25);assert.equal(p.hp,p.maxHP)}
  g.tick();g.hurt(25);assert.equal(p.hp,p.maxHP-25);assert(p.cd>0)
 })
-test('Queda cobra HP e devolve à última base sólida',()=>{
- let g=new Game();g.hero.x=381;go(g,14);frames(g,10)
- assert.equal(g.hero.hp,81);assert.equal(g.hero.y,FLOOR)
+test('Lajes contínuas, entrada e retorno sem dano, sem projéteis herdados',()=>{
+ for(let i=0;i<=2;i++){
+  const g=new Game();g.enter(i)
+  assert.equal(g.map.tiles[0].w,g.map.width)
+  g.hero.hp=63;g.hero.x=g.map.width-11
+  g.shots.take({x:43,y:219,w:10,h:10,dmg:99,life:55,vx:0,vy:0})
+  go(g,1);assert.equal(g.id,i+1);assert.equal(g.hero.hp,63);assert(!g.shots.count())
+  if(i<2){hold(g,'left',true);frames(g,12);assert.equal(g.id,i);assert.equal(g.hero.hp,63)}
+ }
 })
+test('Rampa contínua sem perder contato nem HP',()=>{
+ const g=new Game();g.mobs.clear();g.map.items.forEach(([x])=>g.taken.add('0-'+x))
+ go(g,95);assert.equal(g.hero.y,213);go(g,45)
+ assert(g.hero.ground);assert.equal(g.hero.y,233);assert.equal(g.hero.hp,105)
+})
+test('Entrada do dragão sem dano e sem vitória automática',()=>{
+ const g=new Chapter('boss');g.hero.x=310;tap(g,'attack');frames(g,84)
+ assert.equal(g.boss.state,'entry');assert.equal(g.boss.hp,1240);g.tick();assert.equal(g.boss.state,'watch')
+})
+function ready(){const g=new Chapter('boss');frames(g,85);return g}
 test('Respawn sem realocação, XP persistente e atributos automáticos',()=>{
  let g=new Game(),e=g.mobs.slots[0],p=g.hero
  e.live=false;g.gain(52);assert.equal(p.level,2);assert(p.maxHP>105&&p.damage>13&&p.maxTV>90)
- Physics.place(p,1078,FLOOR,ROOMS[0].tiles[2]);go(g,2);assert.equal(g.id,1)
+ Physics.place(p,805,FLOOR,ROOMS[0].tiles[0]);go(g,2);assert.equal(g.id,1)
  g.input.press('left');frames(g,14);assert.equal(g.id,0)
  assert.equal(g.mobs.slots[0],e);assert(e.live&&e.hp===e.max);assert.equal(g.mobs.count(),5);assert.equal(g.mobs.missed,0);assert.equal(p.level,2)
 })
 test('Combo de 3 golpes, hitstop de 3/4/6, flash de dois quadros e buffer',()=>{
- let g=new Chapter('boss'),b=g.boss,p=g.hero;p.x=308
+ let g=ready(),b=g.boss,p=g.hero;p.x=308
  let history=[]
  for(let i=0;i<110;i++){
   if(!p.attack&&!g.hitstop)tap(g,'attack')
@@ -75,25 +91,25 @@ test('Combo de 3 golpes, hitstop de 3/4/6, flash de dois quadros e buffer',()=>{
  assert.deepEqual(history,[3,4,6]);g.tick();assert(g.hero.dash>0)
 })
 test('Voto pelo HP crítico, preserva todo o HP do chefe, não vence sozinho',()=>{
- let g=new Chapter('boss'),p=g.hero;p.inv=0;g.hurt(99);assert(!g.awake)
+ let g=ready(),p=g.hero;p.inv=0;g.hurt(99);assert(!g.awake)
  p.inv=0;g.hurt(1);assert(g.awake);assert.equal(g.boss.hp,1240)
  frames(g,2300);assert.equal(g.state,'DEAD');assert.equal(g.boss.hp,1240);assert.equal(g.reason,'HP esgotado')
 })
 test('Fase 2 por dano e derrota por dreno com HP positivo',()=>{
- let g=new Chapter('boss'),p=g.hero
+ let g=ready(),p=g.hero
  g.boss.hp=627;p.x=308;tap(g,'attack');frames(g,4)
  assert.equal(g.boss.hp,620);assert(g.awake);assert.equal(p.hp,p.maxHP);assert.equal(g.state,'PLAY')
  p.tv=.4;frames(g,22);assert.equal(g.state,'DEAD');assert.equal(g.reason,'Tensão Vital esgotada');assert(p.hp>0)
  g.restart();assert(!g.awake&&g.boss.hp===1240&&p.tv===p.maxTV)
 })
 test('Sem atacar, o dragão não perde HP. Os três padrões foram anunciados.',()=>{
- let g=new Chapter('boss'),seen=new Set()
+ let g=ready(),seen=new Set()
  for(let i=0;i<1111;i++){g.tick();if(g.boss.state==='warn')seen.add(g.boss.move)}
  assert.equal(seen.size,3);assert.equal(g.boss.hp,1240);assert.notEqual(g.state,'WON')
 })
 test('Onda alcança quem fica no chão e permite salto bem cronometrado',()=>{
  for(let jump of [true,false]){
-  let g=new Chapter('boss');g.boss.cycle=2;g.boss.timer=1;g.tick()
+  let g=ready();g.boss.cycle=2;g.boss.timer=1;g.tick()
   frames(g,47);if(jump)g.input.press('jump');frames(g,29)
   assert.equal(g.hero.hp,jump?133:108)
  }

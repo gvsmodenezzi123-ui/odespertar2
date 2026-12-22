@@ -1,6 +1,6 @@
-ROOMS.push(room('Shibuya • 07h31',590,[[0,590]],[],[],[]),room('Meiryo • 2-B',515,[[0,515]],[],[],[]))
-ROOMS.push(room('Casa de Shin • 06h24',480,[[0,480]],[],[],[]),
- room('Dōgenzaka • 07h12',682,[[0,682]],[],[],[]))
+ROOMS.push(room('Shibuya • 07h31',590),room('Meiryo • 2-B',515))
+ROOMS.push(room('Casa de Shin • 06h24',480),
+ room('Dōgenzaka • 07h12',682))
 const morning=[
  ['phone',130,'Atenda o celular ao lado da cama.','Atender'],
  ['altar',221,'Acenda o incenso no altar dos seus tios.','Incenso'],
@@ -37,10 +37,10 @@ const scenes={
  ['Haru','Shin… sua mão tá tremendo.'],
  ['Shin Hakkai','O giz caiu. Por um instante, tudo ficou quieto. Até o relógio parou.']],
  crash:[
- ['Kuro','Olha o céu!'],
+ ['Kuro','O teto! Sai de perto da janela!'],
  ['Lúcios','Tarde demais. Aetheria mandou um executor.'],
- ['Shin Hakkai','Escamas de ouro. Olhos verdes. A queda partiu o prédio ao meio.'],
- ['Kuro','Eu tiro a turma daqui! Vai pelo terraço, Shin. A Haru ficou do outro lado!']],
+ ['Shin Hakkai','Tem alguma coisa enorme se mexendo atrás da parede do ginásio.'],
+ ['Kuro','Eu tiro a turma daqui! Vai pelo corredor, Shin. A Haru ficou do outro lado!']],
  yard:[
  ['Haru','Shin! A viga prendeu a minha perna.'],
  ['Lúcios','Minha barreira está cedendo. Quando ele baixar a cabeça, ataque!'],
@@ -71,6 +71,7 @@ class Chapter extends Game{
  }
  talk(name,cb){
   this.state='TEXT';this.input.clear();this.dialog=name;this.page=0;this.next=cb
+  if(name==='phone'||name==='uniform')this.send(name)
   if(name==='crash')this.send('roar')
  }
  advance(){
@@ -82,12 +83,13 @@ class Chapter extends Game{
   }
  }
  npcs(){
-  if(this.id===4)return [['Kuro',173,233],['Haru',432,233]]
+  if(this.dialog==='alley')return [['Lúcios',245,233],['Jinichi',341,233]]
+  if(this.id===4)return [['Kuro',this.done.has('haru')&&this.dialog!=='gate'?302:173,233],['Haru',432,233]]
   if(this.id===5)return [['Haru',211,233],['Kuro',114,233],['Mori',438,233]]
   if(this.dialog==='yard')return [['Haru',114,233],['Lúcios',168,233],['Jinichi',219,233]]
   if(this.after)return [['Haru',89,233],['Lúcios',356,233],['Jinichi',398,233]]
   if(this.id<3&&!this.people.has(this.id)){
-   const x=[964,635,900][this.id],y=[119,107,117][this.id]
+   const x=[722,641,568][this.id],y=[233,233,176][this.id]
    return [[['Aya','Ren','Yui'][this.id],x,y]]
   }
   return []
@@ -131,26 +133,17 @@ class Chapter extends Game{
   if(this.id===3&&old!==3&&!this.practice)this.talk('yard')
   if(this.id<3){
    for(let [who,x,y] of this.npcs())if(Math.abs(p.x-x)<22&&Math.abs(p.y-y)<23){
-    this.people.add(this.id);this.send('pickup');this.gain(32);this.notify(who+' a salvo   •   Kuro abriu a saída   •   +32 XP')
+    this.people.add(this.id);this.send('pickup');this.gain(32);this.notify(who+' a salvo   •   +32 XP')
    }
   }
  }
  end(reason){
   if(reason!=='victory'||this.practice){super.end(reason);return}
+  this.defeat={x:this.boss.x,face:this.boss.face}
+  this.send('roar',this.boss);this.send('crack',this.boss)
   this.send('shatter',this.boss);this.boss=null;this.awake=false;this.after=true
   this.shots.clear();this.hero.attack=null;this.hero.tv=0;this.hitstop=0
   Physics.place(this.hero,241,FLOOR,this.map.tiles[0]);this.hero.face=-1
   this.talk('cost')
- }
- hint(){
-  if(this.id===6){
-   let [,x,msg,verb]=this.target()
-   return Math.abs(this.hero.x-x)<=33?verb+'  •  Toque em '+verb+' ou pressione J.':msg
-  }
-  if(this.id===7)return 'Atravesse a galeria de Shibuya até o colégio, à direita.'
-  if(this.id===4)return this.done.has('haru')?'Entre no Meiryo pela direita.':this.done.has('bread')?'Kuro dividiu o pão de melão. Encontre Haru no portão.':'Siga à direita até o colégio Meiryo.'
-  if(this.id===5)return 'O sino tocou. Vá até o quadro.'
-  if(this.after)return this.done.has('bye')?'Atravesse a fenda à direita.':'Vá até Haru, à esquerda.'
-  return super.hint()
  }
 }

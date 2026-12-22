@@ -1,8 +1,8 @@
 const fs=require('node:fs')
 process.chdir(__dirname)
 const art={}
-for(let f of fs.readdirSync('art'))if(f.endsWith('.webp'))art[f.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync('art/'+f).toString('base64')
-const modules=['physics','rooms','game','story','wyrm','pixels','paint','audio','main']
+for(let f of fs.readdirSync('art'))if(f.endsWith('.webp')&&!['sky','school','night','title'].includes(f.split('.')[0]))art[f.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync('art/'+f).toString('base64')
+const modules=['physics','rooms','game','story','wyrm','pixels','stage','paint','interface','audio','main']
 const body=modules.map(id=>{
  const src=fs.readFileSync('src/'+id+'.js','utf8')
  if(id!=='wyrm')return src

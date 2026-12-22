@@ -1,24 +1,20 @@
-function room(name,width,ground,ledges,spawns,items){
- const tiles=[]
- for(let [x,w] of ground)tiles.push({x,y:FLOOR,w,one:false})
- for(let [x,y,w] of ledges)tiles.push({x,y,w,one:true})
- return {name,width,tiles,spawns,items}
+// Todos os espaços compartilham uma laje contínua. Acesso lateral em ambas as extremidades.
+function room(name,width,ledges=[],spawns=[],items=[],rise=null){
+ const tiles=[{x:0,w:width,y:FLOOR,one:false}]
+ for(const [x,y,w] of ledges)tiles.push({x,y,w,one:true})
+ return {name,width,tiles,spawns,items,rise}
 }
-// O terceiro campo de um inimigo é a plataforma de patrulha.
 const ROOMS=[
- room('Terraço do Meiryo',1090,[[0,390],[452,276],[793,297]],
-  [[106,181,113],[247,132,111],[363,180,112],[508,121,104],[645,166,116],[806,177,121],[948,119,96]],
-  [['claw',279,0],['wing',308,4],['claw',565,1],['archer',693,7],['claw',938,2]],
-  [[293,112,'shard'],[551,101,'food'],[992,99,'shard']]),
- room('Sala 2-B em ruínas',980,[[0,278],[351,277],[707,273]],
-  [[92,170,92],[206,110,116],[283,175,92],[440,161,96],[562,107,110],[648,175,93],[783,157,118]],
-  [['claw',203,0],['archer',254,4],['wing',445,6],['claw',563,1],['wing',685,8],['archer',846,9],['claw',885,2]],
-  [[151,150,'food'],[616,87,'shard'],[824,137,'food']]),
- room('Passarela em chamas',1120,[[0,243],[339,176],[603,213],[907,213]],
-  [[139,179,126],[284,133,106],[422,167,117],[541,114,104],[687,158,119],[823,117,109],[960,173,96]],
-  [['claw',166,0],['archer',330,5],['claw',427,1],['wing',501,6],['archer',597,7],['claw',706,2],['wing',880,9],['claw',1022,3]],
-  [[319,113,'food'],[593,94,'shard'],[873,97,'food']]),
- room('Pátio destruído',480,[[0,480]],[[56,166,87],[336,166,87]],[],[])
+ room('Meiryo • Corredor leste',816,[],
+  [['claw',215,0],['wing',318,0],['archer',465,0],['claw',585,0],['wing',676,0]],
+  [[313,196,'shard'],[565,214,'food']],[250,455,20]),
+ room('Meiryo • Sala 2-B',816,[],
+  [['claw',184,0],['wing',273,0],['claw',406,0],['archer',523,0],['claw',671,0]],
+  [[134,215,'food'],[460,214,'shard'],[715,215,'food']]),
+ room('Meiryo • Galeria do ginásio',816,[[104,181,139],[454,176,154]],
+  [['wing',221,1],['claw',241,0],['archer',379,0],['claw',504,0],['wing',562,2],['claw',687,0]],
+  [[154,162,'shard'],[539,157,'food'],[723,214,'food']]),
+ room('Meiryo • Ginásio central',480)
 ]
 class Pool {
  constructor(n){this.slots=Array.from({length:n},()=>({live:false}));this.missed=0}

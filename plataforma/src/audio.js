@@ -70,7 +70,15 @@ class Soundtrack {
   if(this.samples[k]){let s=a.createBufferSource();s.buffer=this.samples[k];s.connect(this.master);s.start();return}
   const n=(...args)=>this.sound(...args)
   switch(k){
-   case 'step':n(1380,.071,.069,'noise',144);break
+   case 'phone':n(880,.18,.08,'sine',988);this.sound(1318,.25,.07,'sine',1318,this.master,t+.13);break
+   case 'uniform':n(2350,.38,.15,'noise',560);break
+   case 'step':{
+    const wood=[1,3,5,6].includes(e.value)
+    n(wood?970:1870,.071,.069,'noise',144)
+    if(wood)n(192,.062,.044,'triangle',96)
+    break
+   }
+   case 'crack':n(5400,.46,.22,'noise',233);n(80,.54,.26,'triangle',29);break
    case 'jump':n(235,.149,.111,'triangle',552);n(620,.105,.09,'noise',1990);break
    case 'land':n(145,.146,.16,'triangle',51);n(1230,.1,.113,'noise',155);break
    case 'dash':n(4810,.17,.235,'noise',125);n(300,.23,.13,'sine',51);break

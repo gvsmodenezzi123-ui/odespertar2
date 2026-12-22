@@ -31,7 +31,7 @@ class Game {
   const x=back?this.map.width-43:43
   Physics.place(p,x,FLOOR,this.map.tiles.find(o=>!o.one&&footOn(x,o)))
   Object.assign(p,{face:back?-1:1,attack:null,combo:0,chain:0,queue:0,flash:0,inv:35})
-  this.safe={x,y:p.y,tile:p.ground}
+  this.reason=''
   this.cam=limit(x-192,0,this.map.width-WIDTH)
   this.map.spawns.forEach(([kind,x,k],i)=>{
    const tile=this.map.tiles[k],max=kind==='claw'?50:kind==='wing'?29:39
@@ -39,12 +39,9 @@ class Game {
   })
   this.messageTime=0
   if(id===3){
-   this.boss={x:387,y:FLOOR,hp:1240,max:1240,face:-1,timer:85,state:'watch',cycle:0,move:'',flash:0}
-   p.hp=p.maxHP;p.tv=p.maxTV
-   this.notify('Haru está sob os escombros. Proteja-a.',82)
-  }else if(id===0&&!back)this.notify('Haru sumiu após o impacto. Atravesse os telhados.',92)
-  else if(id===1&&!back)this.notify('Kuro levou a turma. O rastro de fogo vai até o pátio.')
-  else if(id===2&&!back)this.notify('Lúcios  •  O Núcleo Exponencial está em você, Shin.')
+   this.boss={x:387,y:FLOOR,hp:1240,max:1240,face:-1,timer:85,state:'entry',cycle:0,move:'',flash:0}
+   p.tv=p.maxTV
+  }
   if(restart){p.hp=p.maxHP;p.tv=p.maxTV}
   this.send('room')
  }
@@ -69,9 +66,9 @@ class Game {
   this.state=reason==='victory'?'WON':'DEAD';this.reason=reason
   this.input.clear();this.send(this.state==='WON'?'victory':'death')
  }
- hurt(n,dir=0,fall=false){
+ hurt(n,dir=0){
   const p=this.hero
-  if(this.state!=='PLAY'||(!fall&&(p.inv||p.dash)))return
+  if(this.state!=='PLAY'||p.inv||p.dash||this.boss?.state==='entry')return
   p.hp=Math.max(0,p.hp-n);p.inv=46;p.flash=2;p.stun=10;p.vx=dir*2.35
   p.attack=null;p.combo=p.chain=0
   this.send('hurt',p,n)
@@ -118,7 +115,7 @@ class Game {
     }
    }
    for(let m of this.mobs.slots)if(m.live&&overlap(hit,mobBox(m)))impact(m,false)
-   if(this.boss&&overlap(hit,bossBox(this.boss)))impact(this.boss,true)
+   if(this.boss&&this.boss.state!=='entry'&&overlap(hit,bossBox(this.boss)))impact(this.boss,true)
    for(let q of this.shots.slots)if(q.live&&q.kind==='bolt'&&overlap(hit,q)){q.live=false;this.send('shatter',q)}
   }
   if(a.t>=a.end)p.attack=null
@@ -129,7 +126,8 @@ class Game {
    if(e.flash)e.flash--
    if(e.stun){e.stun--;continue}
    let dx=p.x-e.x,dy=p.y-e.y,dist=Math.hypot(dx,dy)
-   if(Math.abs(dx)>285)continue
+   if(Math.abs(dx)>300&&e.state!=='wind')continue
+   if(e.kind!=='wing'&&!e.tile.one)e.y=floorAt(this.map,e.x)
    if(e.timer)e.timer--
    if(e.state==='wind'){
     if(e.timer)continue
@@ -150,7 +148,7 @@ class Game {
     e.x=limit(e.x+e.face*.97,e.tile.x+11,e.tile.x+e.tile.w-11)
    }
    let ranged=e.kind==='archer'
-   if(!e.timer&&(ranged?dist<249:dist<40)){
+   if(!e.timer&&e.x>this.cam+12&&e.x<this.cam+WIDTH-12&&(ranged?dist<249:dist<40)){
     e.state='wind';e.timer=ranged?41:27
     e.aim=ranged?rect(p.x,p.y-15,1,1):rect(e.x+(e.face>0?-6:-41),e.y-30,47,33)
     this.send('warn',e)
@@ -160,6 +158,12 @@ class Game {
  pattern(){
   const b=this.boss,p=this.hero,two=this.awake
   if(b.timer)b.timer--
+  if(b.state==='entry'){
+   if(b.timer===56)this.send('crack',b)
+   if(b.timer===22)this.send('roar',b)
+   if(!b.timer){b.state='watch';b.timer=38}
+   return
+  }
   if(b.state==='watch'){
    if(b.timer)return
    b.move=['rasante','baforada','onda','baforada','rasante','onda'][b.cycle++%6]
@@ -210,12 +214,6 @@ class Game {
   if(p.flash)p.flash--
   if(this.boss&&this.boss.flash)this.boss.flash--
   Physics.move(this,i)
-  if(p.y>HEIGHT+15){
-   this.hurt(24,0,true)
-   if(this.state!=='PLAY')return
-   Physics.place(p,this.safe.x,this.safe.y,this.safe.tile);p.inv=65
-  }
-  if(p.ground&&!p.ground.one&&p.x>p.ground.x+16&&p.x<p.ground.x+p.ground.w-16)this.safe={x:p.x,y:p.y,tile:p.ground}
   if(!this.boss&&p.ground&&!p.ground.one){
    if(i.x>0&&p.x>=this.map.width-12){this.enter(this.id+1);return}
    if(i.x<0&&p.x<=12&&this.id>0){this.enter(this.id-1,true);return}
@@ -247,20 +245,5 @@ class Game {
   if(this.awake)return 2
   if(this.boss||this.mobs.slots.some(m=>m.live&&Math.abs(m.x-this.hero.x)<173))return 1
   return 0
- }
- hint(){
-  if(this.boss?.state==='warn')return {rasante:'Rasante   •   Pule sobre as garras',baforada:'Baforada   •   Saia da área marcada',onda:'Onda de choque   •   Pule antes da faixa encher'}[this.boss.move]
-  if(this.messageTime)return this.message
-  if(this.boss?.state==='open'&&!this.shots.count())return 'Guarda aberta   •   Ataque agora'
-  if(this.awake)return 'Voto de Sacrifício   •   Tensão Vital em queda'
-  if(this.boss&&this.shots.count())return 'Onda de choque   •   Mantenha-se no ar'
-  if(this.boss)return 'Executor de Aetheria   •   Procure uma abertura'
-  const x=this.hero.x
-  if(this.id===0&&x<183)return 'Segure Pulo para subir mais alto. Solte para encurtar.'
-  if(this.id===0&&x<350)return 'Ataque três vezes para finalizar o combo.'
-  if(this.id===0&&x<670)return 'Salte a fissura. Use o dash no ar para ir mais longe.'
-  if(this.hero.ground?.one)return 'Baixo + Pulo para descer da plataforma.'
-  if(this.id===1)return 'Volte pela esquerda para treinar e ganhar XP.'
-  return this.id===2?'Pátio à direita   •   Ao entrar, não haverá retorno.':'Siga à direita até a sala 2-B.'
  }
 }

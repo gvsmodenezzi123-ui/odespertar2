@@ -9,6 +9,12 @@ const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y
 const hurtbox=p=>rect(p.x-6,p.y-29,12,29)
 const footOn=(x,o)=>x+5>o.x&&x-5<o.x+o.w
 
+// Rampa curta, patamar e descida. A mesma função desenha e resolve as colisões.
+function floorAt(room,x){
+ if(!room.rise)return FLOOR
+ const [a,b,h]=room.rise
+ return FLOOR-Math.round(limit(Math.min(x-a,b-x)/3,0,h))
+}
 class Input {
  constructor(){this.held=new Set();this.edges=new Set();this.cuts=false}
  press(k){if(!this.held.has(k))this.edges.add(k);this.held.add(k)}
@@ -61,20 +67,26 @@ class Physics {
   let prevY=p.y
   p.x=limit(p.x+p.vx,10,room.width-10)
   if(p.ground&&!footOn(p.x,p.ground))p.ground=null
+  if(p.ground&&!p.ground.one)p.y=floorAt(room,p.x)
   if(!p.ground&&!p.dash){
    if(i.cut&&p.vy<-tune.cut)p.vy=-tune.cut
    p.vy=Math.min(tune.terminal,p.vy+(p.vy<0?tune.rise:tune.fall))
    p.y+=p.vy
    // Varrimento vertical. Aceita apenas a primeira face cruzada de cima para baixo.
-   let top=null
-   for(const tile of room.tiles)if(tile!==p.drop&&footOn(p.x,tile)&&prevY<=tile.y&&p.y>=tile.y&&p.vy>=0&&(!top||tile.y<top.y))top=tile
+   let top=null,level=Infinity
+   for(const tile of room.tiles){
+    const y=tile.one?tile.y:floorAt(room,p.x)
+    if(tile===p.drop||!footOn(p.x,tile)||p.y<y||p.vy<0)continue
+    if(tile.one&&prevY>y)continue
+    if(y<level){top=tile;level=y}
+   }
    if(top){
     if(p.vy>3)g.send('land',p)
-    p.ground=top;p.y=top.y;p.vy=0;p.airDash=false;p.grace=tune.coyote
+    p.ground=top;p.y=level;p.vy=0;p.airDash=false;p.grace=tune.coyote
    }
   }
   if(!p.ground&&p.grace)p.grace--
   if(p.drop&&p.y>p.drop.y+2)p.drop=null
-  if(p.ground&&!p.dash&&Math.abs(p.vx)>.6&&g.time%11===0)g.send('step',p)
+  if(p.ground&&!p.dash&&Math.abs(p.vx)>.6&&g.time%11===0)g.send('step',p,g.id)
  }
 }
