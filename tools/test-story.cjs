@@ -1,0 +1,10 @@
+process.chdir(require('node:path').resolve(__dirname,'..'));
+const vm=require('vm'),fs=require('fs'),mock=new Proxy({},{get:(o,k)=>k==='querySelectorAll'?()=>[]:()=>mock}),el={style:{},firstChild:{style:{}},dataset:{},children:[],querySelectorAll:()=>[],getContext:()=>mock};let cv=require("@napi-rs/canvas").createCanvas(448,252);el.getContext=()=>cv.getContext("2d");global.window=global;global.document={getElementById:()=>el,createElement:()=>require("@napi-rs/canvas").createCanvas(448,252)};global.location={search:'?qa'};global.requestAnimationFrame=()=>{};
+for(let f of ['art','chapter','engine'])vm.runInThisContext(fs.readFileSync(f+'.js','utf8'),{filename:f});
+vm.runInThisContext(`
+function check(k){if(n!==k)throw Error('esperava '+k+' recebi '+n+' '+mode+' '+scene.goal);console.log(k,mode,scene.goal)}
+function skip(){for(let i=0;i<50&&mode==='talk';i++)press('z')}
+function use(name){let a=scene.items.find(o=>o.name===name&&!o.gone);if(!a)throw Error(name);p.x=a.x;p.y=a.y+12;update(.016);if(near!==a)throw Error('sem acesso a '+name+' '+near?.name);press('z');release('z');skip();draw()}
+press('z');skip();check(0);use('Celular');use('Uniforme');use('Sair');check(1);use('Konbini');check(12);use('Voltar');use('Avançar');check(3);use('Haru');press('z');skip();use('Meiryo');check(4);use('Livros');use('Voltar');use('Saúde');use('Voltar');use('Artes');use('Voltar');use('2-B');check(5);use('Sentar');check(6);use('Cano de ferro');
+for(let id of ['Aya','Yui','Ren']){let q=scene.items.find(o=>o.id===id);p.x=q.x;p.y=q.y;press('c');release('c');update(.02);for(let j=0;j<55;j++)update(.016);use(id)}
+console.log(save.saved);use('Haru');check(7);haru.x=33;haru.y=214;use('Fugir');check(8);for(let i=0;i<2000&&n===8;i++){update(.016);if(i%24===0){press('z');release('z')}}check(9);skip();for(let j=0;j<9;j++){while(beat<.9)update(.016);press('z');release('z');while(beat>.8&&mode==='vow')update(.016)}skip();check(10);for(let i=0;i<1000&&mode==='play';i++){p.x=boss.x;p.y=boss.y+18;update(.016);if(i%21===0){press('z');release('z')}}skip();check(11);use('Lúcios');use('Haru');press('z');skip();use('Atravessar');console.log('end',mode,items[0][0])`)

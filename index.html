@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Chūmon • O despertar do mensageiro do fim</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#080b19;color:#fff6e3;font:500 16px system-ui,sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden}
+main{position:relative;width:min(100vw,177.77dvh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:#17223e}
+canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+button{color:inherit;font:inherit;background:#0e162dee;border:1px solid #71839a;padding:.6em 1.1em;cursor:pointer;border-radius:.24em;letter-spacing:.04em}
+button:hover,button:focus-visible,button:active,.sel{background:#ffd783;color:#161731;border-color:#ffefb8;outline:none}
+#layer,#hud{position:absolute;inset:0;font-size:1.85cqw;pointer-events:none;text-shadow:0 2px 2px #070e24}
+#layer>* ,#hud button{pointer-events:auto}
+#title{position:absolute;left:7%;top:14%;display:grid;justify-items:start;gap:1.2cqw}
+small,.tag,b{font:bold 1.45cqw monospace;letter-spacing:.14em;color:#ffd586;text-transform:uppercase}
+h1{font:bold 9.2cqw Georgia,serif;letter-spacing:-.055em;margin:0;line-height:1.05;color:#fff7db;text-shadow:0 .5cqw #722c56,0 .85cqw #151528}
+h2{font:normal 2.25cqw Georgia;margin:0 0 2cqw;letter-spacing:.03em}
+#title button{min-width:21cqw;text-align:left;font-weight:bold}
+#talk,.panel,.goal,#near,#toast,#combat,#boss{background:#0b1228f5;border:1px solid #8292aa;border-top:2px solid #f5c477;padding:1.3cqw 2cqw;box-shadow:0 .5cqw 1cqw #07112a50}
+#talk{position:absolute;bottom:4%;left:6%;width:88%;min-height:12cqw;font-size:2.05cqw;line-height:1.35;cursor:pointer;padding-right:4cqw}
+#talk b{display:block;margin-bottom:.65cqw}#talk i{position:absolute;bottom:.9em;right:1em;color:#ffd789}
+.panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:65%;max-height:95%;overflow:auto;touch-action:pan-y;display:grid;gap:1cqw;text-align:center;padding:2cqw 3cqw}
+.panel *{touch-action:pan-y}.panel h2{font-size:3cqw;margin:.5cqw}.panel p{margin:.4em}.panel button{padding:.4em}
+.goal,#combat,#boss,#toast,#near{position:absolute;font:bold 1.5cqw monospace;padding:.7cqw 1.15cqw;letter-spacing:0}
+.goal{left:1.5%;top:2%;border-top-color:#76ebcf}.goal small{font-size:1.2cqw;display:block;margin-bottom:.35em;color:#91f2d8}
+#boss{top:2%;right:9%;width:30%}#combat{left:1.5%;top:12%;width:23%}#toast,#near{left:50%;transform:translateX(-50%);white-space:nowrap}#toast{top:24%;border-color:#abfbdd}#near{bottom:5%;color:#ffdc91}
+meter{display:block;width:100%}.bar{height:.75cqw;background:#35405b;margin:.4em 0}.bar div{height:100%}
+#keys{position:absolute;bottom:3%;left:7%;font:1.3cqw monospace;color:#b9d6ef}
+#pad{display:none}#pause{position:absolute;top:2%;right:1.2%;padding:.3em .65em}
+@media(pointer:coarse),(max-width:680px){
+#pad.active{display:block;position:absolute;inset:0;pointer-events:none}#keys{display:none}
+#pad div,#pad button{position:absolute;pointer-events:auto;border-radius:100%;background:#0d16399a;border:1px solid #eeffff91;display:grid;place-items:center;font:bold 1.75cqw system-ui;padding:0}
+#pad button{width:8cqw;height:8cqw}#pad #stick{width:17cqw;height:17cqw;bottom:4%;left:3%}#stick span{width:42%;height:42%;background:#fff9;border-radius:50%}
+#pad button:active{background:#ffcb76bf}#pad #action{bottom:5%;right:4%;width:10cqw;height:10cqw}
+#pad #dodge{bottom:4%;right:16%}#pad #pulse{bottom:26%;right:6%}#pad #guard{bottom:21%;right:17%}
+#near{bottom:2%}}
+@media(orientation:portrait) and (max-width:900px){
+main{overflow:visible;margin-top:-32vw}#pad.active{transform:translateY(34vw)}#pad #stick{width:28vw;height:28vw}#pad button{width:13vw;height:13vw;font-size:2.7vw}#pad #action{width:16vw;height:16vw}#pad #dodge{right:23%}#pad #guard{right:25%;bottom:30%}#pad #pulse{bottom:36%}
+#talk{bottom:-38%;font-size:3.25cqw}#talk b,small,.tag,b{font-size:2.4cqw}#layer,#hud{font-size:2.8cqw}.goal,#combat,#near,#boss{font-size:1.95cqw}.panel{width:95%;max-height:90cqw}#title{top:9%}}
+</style></head>
+<body><main><canvas id="screen" width="448" height="252"></canvas><div id="hud"></div><div id="pad"><div id="stick"><span></span></div><button id="action">Agir</button><button id="dodge">Rolar</button><button id="pulse">Pulso</button><button id="guard">Defesa</button></div><div id="layer"></div></main>
+<script src="music.js"></script><script src="art.js"></script><script src="chapter.js"></script><script src="engine.js"></script></body></html>

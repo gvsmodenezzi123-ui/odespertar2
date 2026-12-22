@@ -1,0 +1,598 @@
+{
+  "apartamento": {
+    "name": "apartamento.png",
+    "width": 448,
+    "height": 252,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 88,
+      "bottom": 252
+    },
+    "objects": [
+      {
+        "kind": "bed",
+        "x": 51,
+        "y": 136
+      },
+      {
+        "kind": "phone",
+        "x": 112,
+        "y": 113
+      },
+      {
+        "kind": "closet",
+        "x": 245,
+        "y": 96
+      },
+      {
+        "kind": "exit",
+        "x": 396,
+        "y": 89
+      },
+      {
+        "kind": "altar",
+        "x": 174,
+        "y": 95
+      },
+      {
+        "kind": "shelf",
+        "x": 331,
+        "y": 98
+      },
+      {
+        "kind": "desk",
+        "x": 251,
+        "y": 198
+      }
+    ]
+  },
+  "dogen-zaka": {
+    "name": "dogen-zaka.png",
+    "width": 784,
+    "height": 282,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 784,
+      "top": 111,
+      "bottom": 282
+    },
+    "objects": [
+      {
+        "kind": "tree",
+        "x": 26,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 217,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 312,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 469,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 651,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 762,
+        "y": 245
+      },
+      {
+        "kind": "table",
+        "x": 120,
+        "y": 232
+      },
+      {
+        "kind": "table",
+        "x": 272,
+        "y": 232
+      },
+      {
+        "kind": "table",
+        "x": 548,
+        "y": 232
+      }
+    ]
+  },
+  "beco": {
+    "name": "beco.png",
+    "width": 448,
+    "height": 252,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 111,
+      "bottom": 252
+    },
+    "objects": []
+  },
+  "galeria": {
+    "name": "galeria.png",
+    "width": 784,
+    "height": 282,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 784,
+      "top": 111,
+      "bottom": 282
+    },
+    "objects": [
+      {
+        "kind": "tree",
+        "x": 26,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 217,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 312,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 469,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 651,
+        "y": 245
+      },
+      {
+        "kind": "tree",
+        "x": 762,
+        "y": 245
+      },
+      {
+        "kind": "table",
+        "x": 120,
+        "y": 232
+      },
+      {
+        "kind": "table",
+        "x": 272,
+        "y": 232
+      },
+      {
+        "kind": "table",
+        "x": 548,
+        "y": 232
+      }
+    ]
+  },
+  "meiryo": {
+    "name": "meiryo.png",
+    "width": 800,
+    "height": 252,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 800,
+      "top": 96,
+      "bottom": 252
+    },
+    "objects": [
+      {
+        "kind": "door",
+        "x": 155,
+        "y": 96
+      },
+      {
+        "kind": "door",
+        "x": 338,
+        "y": 96
+      },
+      {
+        "kind": "door",
+        "x": 533,
+        "y": 96
+      },
+      {
+        "kind": "door",
+        "x": 745,
+        "y": 96
+      },
+      {
+        "kind": "table",
+        "x": 60,
+        "y": 235
+      },
+      {
+        "kind": "table",
+        "x": 215,
+        "y": 235
+      },
+      {
+        "kind": "table",
+        "x": 370,
+        "y": 235
+      },
+      {
+        "kind": "table",
+        "x": 525,
+        "y": 235
+      },
+      {
+        "kind": "table",
+        "x": 680,
+        "y": 235
+      }
+    ]
+  },
+  "sala-2b": {
+    "name": "sala-2b.png",
+    "width": 448,
+    "height": 252,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 88,
+      "bottom": 252
+    },
+    "objects": [
+      {
+        "kind": "desk",
+        "x": 98,
+        "y": 144
+      },
+      {
+        "kind": "desk",
+        "x": 98,
+        "y": 202
+      },
+      {
+        "kind": "desk",
+        "x": 170,
+        "y": 144
+      },
+      {
+        "kind": "desk",
+        "x": 170,
+        "y": 202
+      },
+      {
+        "kind": "desk",
+        "x": 242,
+        "y": 144
+      },
+      {
+        "kind": "desk",
+        "x": 242,
+        "y": 202
+      },
+      {
+        "kind": "desk",
+        "x": 314,
+        "y": 144
+      },
+      {
+        "kind": "desk",
+        "x": 314,
+        "y": 202
+      },
+      {
+        "kind": "desk",
+        "x": 386,
+        "y": 144
+      },
+      {
+        "kind": "desk",
+        "x": 386,
+        "y": 202
+      }
+    ]
+  },
+  "corredor": {
+    "name": "corredor.png",
+    "width": 994,
+    "height": 264,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 994,
+      "top": 91,
+      "bottom": 264
+    },
+    "objects": [
+      {
+        "kind": "rock",
+        "x": 230,
+        "y": 113
+      },
+      {
+        "kind": "rock",
+        "x": 230,
+        "y": 217
+      },
+      {
+        "kind": "rock",
+        "x": 448,
+        "y": 113
+      },
+      {
+        "kind": "rock",
+        "x": 448,
+        "y": 217
+      },
+      {
+        "kind": "rock",
+        "x": 670,
+        "y": 113
+      },
+      {
+        "kind": "rock",
+        "x": 670,
+        "y": 217
+      },
+      {
+        "kind": "rock",
+        "x": 841,
+        "y": 113
+      },
+      {
+        "kind": "rock",
+        "x": 841,
+        "y": 217
+      }
+    ]
+  },
+  "patio": {
+    "name": "patio.png",
+    "width": 640,
+    "height": 270,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 640,
+      "top": 105,
+      "bottom": 270
+    },
+    "objects": [
+      {
+        "kind": "rock",
+        "x": 152,
+        "y": 164
+      },
+      {
+        "kind": "rock",
+        "x": 284,
+        "y": 226
+      },
+      {
+        "kind": "rock",
+        "x": 420,
+        "y": 164
+      },
+      {
+        "kind": "rock",
+        "x": 530,
+        "y": 226
+      }
+    ]
+  },
+  "barreira": {
+    "name": "barreira.png",
+    "width": 448,
+    "height": 270,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 105,
+      "bottom": 270
+    },
+    "objects": []
+  },
+  "sacrificio": {
+    "name": "sacrificio.png",
+    "width": 448,
+    "height": 270,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 105,
+      "bottom": 270
+    },
+    "objects": []
+  },
+  "nucleo": {
+    "name": "nucleo.png",
+    "width": 448,
+    "height": 270,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 105,
+      "bottom": 270
+    },
+    "objects": []
+  },
+  "epilogo": {
+    "name": "epilogo.png",
+    "width": 448,
+    "height": 270,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 105,
+      "bottom": 270
+    },
+    "objects": []
+  },
+  "konbini": {
+    "name": "konbini.png",
+    "width": 448,
+    "height": 252,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 88,
+      "bottom": 252
+    },
+    "objects": [
+      {
+        "kind": "exit",
+        "x": 396,
+        "y": 89
+      },
+      {
+        "kind": "shelf",
+        "x": 50,
+        "y": 115
+      },
+      {
+        "kind": "shelf",
+        "x": 126,
+        "y": 115
+      },
+      {
+        "kind": "shelf",
+        "x": 289,
+        "y": 115
+      }
+    ]
+  },
+  "cafe": {
+    "name": "cafe.png",
+    "width": 448,
+    "height": 252,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 88,
+      "bottom": 252
+    },
+    "objects": [
+      {
+        "kind": "exit",
+        "x": 396,
+        "y": 89
+      },
+      {
+        "kind": "table",
+        "x": 50,
+        "y": 115
+      },
+      {
+        "kind": "table",
+        "x": 126,
+        "y": 115
+      },
+      {
+        "kind": "table",
+        "x": 289,
+        "y": 115
+      }
+    ]
+  },
+  "biblioteca": {
+    "name": "biblioteca.png",
+    "width": 448,
+    "height": 252,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 88,
+      "bottom": 252
+    },
+    "objects": [
+      {
+        "kind": "exit",
+        "x": 396,
+        "y": 89
+      },
+      {
+        "kind": "shelf",
+        "x": 50,
+        "y": 115
+      },
+      {
+        "kind": "shelf",
+        "x": 126,
+        "y": 115
+      },
+      {
+        "kind": "shelf",
+        "x": 289,
+        "y": 115
+      }
+    ]
+  },
+  "enfermaria": {
+    "name": "enfermaria.png",
+    "width": 448,
+    "height": 252,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 88,
+      "bottom": 252
+    },
+    "objects": [
+      {
+        "kind": "exit",
+        "x": 396,
+        "y": 89
+      },
+      {
+        "kind": "bed",
+        "x": 50,
+        "y": 115
+      },
+      {
+        "kind": "bed",
+        "x": 126,
+        "y": 115
+      },
+      {
+        "kind": "bed",
+        "x": 289,
+        "y": 115
+      }
+    ]
+  },
+  "clube": {
+    "name": "clube.png",
+    "width": 448,
+    "height": 252,
+    "walkable": {
+      "xMin": 0,
+      "xMax": 448,
+      "top": 88,
+      "bottom": 252
+    },
+    "objects": [
+      {
+        "kind": "exit",
+        "x": 396,
+        "y": 89
+      },
+      {
+        "kind": "shelf",
+        "x": 50,
+        "y": 115
+      },
+      {
+        "kind": "shelf",
+        "x": 126,
+        "y": 115
+      },
+      {
+        "kind": "shelf",
+        "x": 289,
+        "y": 115
+      }
+    ]
+  }
+}

@@ -1,0 +1,851 @@
+{
+  "version": 1,
+  "transparent": true,
+  "units": "px",
+  "characterSheet": "personagens.png",
+  "bossSheet": "executor-aetheria.png",
+  "characterFrames": {
+    "hakkai/frente": {
+      "x": 0,
+      "y": 0,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai/frente_passo_a": {
+      "x": 70,
+      "y": 0,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai/frente_passo_b": {
+      "x": 140,
+      "y": 0,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai/costas": {
+      "x": 210,
+      "y": 0,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai/costas_passo_a": {
+      "x": 280,
+      "y": 0,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai/costas_passo_b": {
+      "x": 350,
+      "y": 0,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai/espelhado": {
+      "x": 420,
+      "y": 0,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai/guarda": {
+      "x": 490,
+      "y": 0,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_pijama/frente": {
+      "x": 0,
+      "y": 70,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_pijama/frente_passo_a": {
+      "x": 70,
+      "y": 70,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_pijama/frente_passo_b": {
+      "x": 140,
+      "y": 70,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_pijama/costas": {
+      "x": 210,
+      "y": 70,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_pijama/costas_passo_a": {
+      "x": 280,
+      "y": 70,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_pijama/costas_passo_b": {
+      "x": 350,
+      "y": 70,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_pijama/espelhado": {
+      "x": 420,
+      "y": 70,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_pijama/guarda": {
+      "x": 490,
+      "y": 70,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "haru/frente": {
+      "x": 0,
+      "y": 140,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "haru/frente_passo_a": {
+      "x": 70,
+      "y": 140,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "haru/frente_passo_b": {
+      "x": 140,
+      "y": 140,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "haru/costas": {
+      "x": 210,
+      "y": 140,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "haru/costas_passo_a": {
+      "x": 280,
+      "y": 140,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "haru/costas_passo_b": {
+      "x": 350,
+      "y": 140,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "haru/espelhado": {
+      "x": 420,
+      "y": 140,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "haru/guarda": {
+      "x": 490,
+      "y": 140,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "kuro/frente": {
+      "x": 0,
+      "y": 210,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "kuro/frente_passo_a": {
+      "x": 70,
+      "y": 210,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "kuro/frente_passo_b": {
+      "x": 140,
+      "y": 210,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "kuro/costas": {
+      "x": 210,
+      "y": 210,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "kuro/costas_passo_a": {
+      "x": 280,
+      "y": 210,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "kuro/costas_passo_b": {
+      "x": 350,
+      "y": 210,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "kuro/espelhado": {
+      "x": 420,
+      "y": 210,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "kuro/guarda": {
+      "x": 490,
+      "y": 210,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "lucios/frente": {
+      "x": 0,
+      "y": 280,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "lucios/frente_passo_a": {
+      "x": 70,
+      "y": 280,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "lucios/frente_passo_b": {
+      "x": 140,
+      "y": 280,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "lucios/costas": {
+      "x": 210,
+      "y": 280,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "lucios/costas_passo_a": {
+      "x": 280,
+      "y": 280,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "lucios/costas_passo_b": {
+      "x": 350,
+      "y": 280,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "lucios/espelhado": {
+      "x": 420,
+      "y": 280,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "lucios/guarda": {
+      "x": 490,
+      "y": 280,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "jinichi/frente": {
+      "x": 0,
+      "y": 350,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "jinichi/frente_passo_a": {
+      "x": 70,
+      "y": 350,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "jinichi/frente_passo_b": {
+      "x": 140,
+      "y": 350,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "jinichi/costas": {
+      "x": 210,
+      "y": 350,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "jinichi/costas_passo_a": {
+      "x": 280,
+      "y": 350,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "jinichi/costas_passo_b": {
+      "x": 350,
+      "y": 350,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "jinichi/espelhado": {
+      "x": 420,
+      "y": 350,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "jinichi/guarda": {
+      "x": 490,
+      "y": 350,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "mori/frente": {
+      "x": 0,
+      "y": 420,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "mori/frente_passo_a": {
+      "x": 70,
+      "y": 420,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "mori/frente_passo_b": {
+      "x": 140,
+      "y": 420,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "mori/costas": {
+      "x": 210,
+      "y": 420,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "mori/costas_passo_a": {
+      "x": 280,
+      "y": 420,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "mori/costas_passo_b": {
+      "x": 350,
+      "y": 420,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "mori/espelhado": {
+      "x": 420,
+      "y": 420,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "mori/guarda": {
+      "x": 490,
+      "y": 420,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "fumiko/frente": {
+      "x": 0,
+      "y": 490,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "fumiko/frente_passo_a": {
+      "x": 70,
+      "y": 490,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "fumiko/frente_passo_b": {
+      "x": 140,
+      "y": 490,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "fumiko/costas": {
+      "x": 210,
+      "y": 490,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "fumiko/costas_passo_a": {
+      "x": 280,
+      "y": 490,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "fumiko/costas_passo_b": {
+      "x": 350,
+      "y": 490,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "fumiko/espelhado": {
+      "x": 420,
+      "y": 490,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "fumiko/guarda": {
+      "x": 490,
+      "y": 490,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_desperto/frente": {
+      "x": 0,
+      "y": 560,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_desperto/frente_passo_a": {
+      "x": 70,
+      "y": 560,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_desperto/frente_passo_b": {
+      "x": 140,
+      "y": 560,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_desperto/costas": {
+      "x": 210,
+      "y": 560,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_desperto/costas_passo_a": {
+      "x": 280,
+      "y": 560,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_desperto/costas_passo_b": {
+      "x": 350,
+      "y": 560,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_desperto/espelhado": {
+      "x": 420,
+      "y": 560,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_desperto/guarda": {
+      "x": 490,
+      "y": 560,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_ferido/frente": {
+      "x": 0,
+      "y": 630,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_ferido/frente_passo_a": {
+      "x": 70,
+      "y": 630,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_ferido/frente_passo_b": {
+      "x": 140,
+      "y": 630,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_ferido/costas": {
+      "x": 210,
+      "y": 630,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_ferido/costas_passo_a": {
+      "x": 280,
+      "y": 630,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_ferido/costas_passo_b": {
+      "x": 350,
+      "y": 630,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_ferido/espelhado": {
+      "x": 420,
+      "y": 630,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    },
+    "hakkai_ferido/guarda": {
+      "x": 490,
+      "y": 630,
+      "w": 70,
+      "h": 70,
+      "anchor": {
+        "x": 35,
+        "y": 50
+      }
+    }
+  },
+  "bossFrames": {
+    "executor_0": {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 224,
+      "anchor": {
+        "x": 160,
+        "y": 166
+      }
+    },
+    "executor_1": {
+      "x": 320,
+      "y": 0,
+      "w": 320,
+      "h": 224,
+      "anchor": {
+        "x": 160,
+        "y": 166
+      }
+    },
+    "executor_2": {
+      "x": 640,
+      "y": 0,
+      "w": 320,
+      "h": 224,
+      "anchor": {
+        "x": 160,
+        "y": 166
+      }
+    },
+    "executor_3": {
+      "x": 960,
+      "y": 0,
+      "w": 320,
+      "h": 224,
+      "anchor": {
+        "x": 160,
+        "y": 166
+      }
+    }
+  }
+}
