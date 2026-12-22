@@ -1,0 +1,9 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.7",
+    "Category": "Games",
+    "Description": "O Despertar do Mensageiro do Fim - Etapa 2",
+    "Modules": [
+        {"Name": "Despertar", "Type": "Runtime", "LoadingPhase": "Default"}
+    ]
+}
