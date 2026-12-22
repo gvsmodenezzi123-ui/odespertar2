@@ -27,18 +27,33 @@
       border-radius:20px; font-size:12px; background:#16314ed9; border:2px solid #77dbe4 }
     #pad button:last-child { border-color:#ffbd8e; background:#652c40de }
     #pad button:active { background:#efaa70; color:#141727 }
-    @media(pointer:coarse),(max-width:740px){ #pad{display:flex} }
+    #stick { display:none; position:absolute; bottom:max(12px,env(safe-area-inset-bottom));
+      left:max(15px,env(safe-area-inset-left)); width:clamp(90px,27vh,118px); aspect-ratio:1;
+      touch-action:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+      border-radius:50%; border:2px solid #90dfedba; background:#0d20399e;
+      box-shadow:inset 0 0 0 4px #101b3380,0 2px 6px #050d2359; place-items:center }
+    #stick::before { content:''; position:absolute; inset:14%; border:1px solid #a2eeff42;
+      border-radius:50%; pointer-events:none }
+    #stick span { width:40%; aspect-ratio:1; border-radius:50%; border:2px solid #c4fcff;
+      background:#398399; box-shadow:inset 0 3px 0 #77d7dd,inset 0 -4px 0 #204561,0 3px 5px #05152888;
+      pointer-events:none; will-change:transform }
+    #stick:active span { background:#50b8bf }
+    @media(any-pointer:coarse),(max-width:740px){ #pad{display:flex} #stick{display:grid} }
+    @media(orientation:portrait) and (min-height:540px){
+      #stick { top:calc(100% + 12px); bottom:auto; width:clamp(90px,28vw,118px) }
+      #pad { top:calc(100% + 38px); bottom:auto }
+    }
     @media(orientation:portrait) and (max-width:740px){
-      #pad { top:calc(100% + 12px); bottom:auto }
       #panel { top:auto; bottom:calc(100% + 6px) }
     }
-    @media(max-height:390px){ #panel{font-size:10px;padding:6px} #pad{bottom:4px} }
+    @media(max-height:390px){ #panel{font-size:10px;padding:6px} }
   </style>
 </head>
 <body>
   <main>
     <canvas id="game" width="480" height="270" aria-label="Colégio. J ataca, K esquiva. Use WASD, as setas ou arraste para andar. F3 abre o diagnóstico."></canvas>
     <button type="button" id="toggle" data-action="debug" aria-controls="panel" aria-pressed="false">F3</button>
+    <div id="stick" role="group" aria-label="Analógico de movimento"><span></span></div>
     <nav id="pad" aria-label="Combate">
       <button type="button" data-action="dash">Dash</button>
       <button type="button" data-action="attack">Ataque</button>
@@ -658,8 +673,10 @@ function updatePlayer(sim,dt) {
     if (!--p.timer) p.state=p.phase='IDLE'
     return false
   }
-  const x=direction(input,'right')-direction(input,'left')
-  const y=direction(input,'down')-direction(input,'up')
+  const stick=sim.stick
+  const analog=stick && (stick.x!==0 || stick.y!==0)
+  const x=analog ? stick.x : direction(input,'right')-direction(input,'left')
+  const y=analog ? stick.y : direction(input,'down')-direction(input,'up')
   const len=Math.hypot(x,y), attacking=p.state==='ATTACK'
   const canDash=!attacking || p.attackFrame>=FRAME_DATA[p.combo-1].dashCancel
   if (p.state!=='DASH' && !p.dashCooldown && canDash && input.consumeBuffered('dash')) {
@@ -688,7 +705,8 @@ function updatePlayer(sim,dt) {
     return false
   }
   const beforeX=p.x,beforeY=p.y
-  if (len) sim.room.move(p,p.facingX*p.speed*dt,p.facingY*p.speed*dt)
+  const stride=p.speed*dt*Math.min(1,len)
+  if (len) sim.room.move(p,p.facingX*stride,p.facingY*stride)
   const moved=Math.hypot(p.x-beforeX,p.y-beforeY)>1e-6
   p.state=p.phase=moved?'MOVE':'IDLE'
   p.animation=moved?p.animation+dt:0
@@ -1800,7 +1818,62 @@ class RoomView {
   }
 }
 
+// stick.mjs
+// Vetor contínuo com zona morta radial. Cada gesto pertence a um único dedo.
+class VirtualStick {
+  x = 0
+  y = 0
+  id = null
+
+  constructor(base, unlock) {
+    this.cap = base.firstElementChild
+    base.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || this.id !== null) return
+      e.preventDefault()
+      base.setPointerCapture(e.pointerId)
+      this.id = e.pointerId
+      const rect = base.getBoundingClientRect()
+      this.cx = rect.left + rect.width / 2
+      this.cy = rect.top + rect.height / 2
+      this.radius = rect.width * .32
+      this.move(e)
+      unlock()
+    })
+    base.addEventListener('pointermove', e => this.move(e))
+    for (const name of ['pointerup','pointercancel','lostpointercapture']) {
+      base.addEventListener(name, e => {
+        if (e.pointerId === this.id) this.reset()
+      })
+    }
+    base.addEventListener('contextmenu', e => e.preventDefault())
+    this.reset()
+  }
+
+  move(e) {
+    if (e.pointerId !== this.id) return
+    const dx = e.clientX - this.cx, dy = e.clientY - this.cy
+    const distance = Math.hypot(dx, dy)
+    const pull = Math.min(1, distance / this.radius)
+    const travel = Math.min(distance, this.radius) / (distance || 1)
+    this.cap.style.transform = 'translate3d('+dx*travel+'px,'+dy*travel+'px,0)'
+    // Pequena tolerância nos eixos para percorrer o corredor em linha reta.
+    const ax = Math.abs(dx) < distance * .10 ? 0 : dx
+    const ay = Math.abs(dy) < distance * .10 ? 0 : dy
+    const speed = Math.max(0, (pull - .16) / .84)
+    const scale = speed / (Math.hypot(ax, ay) || 1)
+    this.x = ax * scale
+    this.y = ay * scale
+  }
+
+  reset() {
+    this.id = null
+    this.x = this.y = 0
+    this.cap.style.transform = 'translate3d(0,0,0)'
+  }
+}
+
 // main.mjs
+
 
 
 
@@ -1813,6 +1886,10 @@ const input = new InputManager()
 const audio = new CombatAudio()
 const sim = new Simulation(input, audio)
 const view = new RoomView(canvas,sim)
+sim.stick = new VirtualStick(document.querySelector('#stick'), () => {
+  if (audio.context?.state!=='running') audio.unlock()
+})
+window.addEventListener('resize', () => sim.stick.reset())
 const panel = document.querySelector('#panel')
 const metrics = document.querySelector('#metrics')
 const buttons = [...document.querySelectorAll('button[data-action]')]
@@ -1885,6 +1962,7 @@ for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 }
 function resetInput() {
   drag = null
+  sim.stick.reset()
   input.clear()
   loop.reset()
 }

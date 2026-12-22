@@ -159,8 +159,10 @@ export function updatePlayer(sim,dt) {
     if (!--p.timer) p.state=p.phase='IDLE'
     return false
   }
-  const x=direction(input,'right')-direction(input,'left')
-  const y=direction(input,'down')-direction(input,'up')
+  const stick=sim.stick
+  const analog=stick && (stick.x!==0 || stick.y!==0)
+  const x=analog ? stick.x : direction(input,'right')-direction(input,'left')
+  const y=analog ? stick.y : direction(input,'down')-direction(input,'up')
   const len=Math.hypot(x,y), attacking=p.state==='ATTACK'
   const canDash=!attacking || p.attackFrame>=FRAME_DATA[p.combo-1].dashCancel
   if (p.state!=='DASH' && !p.dashCooldown && canDash && input.consumeBuffered('dash')) {
@@ -189,7 +191,8 @@ export function updatePlayer(sim,dt) {
     return false
   }
   const beforeX=p.x,beforeY=p.y
-  if (len) sim.room.move(p,p.facingX*p.speed*dt,p.facingY*p.speed*dt)
+  const stride=p.speed*dt*Math.min(1,len)
+  if (len) sim.room.move(p,p.facingX*stride,p.facingY*stride)
   const moved=Math.hypot(p.x-beforeX,p.y-beforeY)>1e-6
   p.state=p.phase=moved?'MOVE':'IDLE'
   p.animation=moved?p.animation+dt:0

@@ -1,3 +1,4 @@
+import { VirtualStick } from './stick.mjs'
 import { FixedLoop, FrameDriver } from './clock.mjs'
 import { InputManager } from './input.mjs'
 import { CombatAudio } from './sound.mjs'
@@ -10,6 +11,10 @@ const input = new InputManager()
 const audio = new CombatAudio()
 const sim = new Simulation(input, audio)
 const view = new RoomView(canvas,sim)
+sim.stick = new VirtualStick(document.querySelector('#stick'), () => {
+  if (audio.context?.state!=='running') audio.unlock()
+})
+window.addEventListener('resize', () => sim.stick.reset())
 const panel = document.querySelector('#panel')
 const metrics = document.querySelector('#metrics')
 const buttons = [...document.querySelectorAll('button[data-action]')]
@@ -82,6 +87,7 @@ for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 }
 function resetInput() {
   drag = null
+  sim.stick.reset()
   input.clear()
   loop.reset()
 }

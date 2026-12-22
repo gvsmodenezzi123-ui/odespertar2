@@ -27,18 +27,33 @@
       border-radius:20px; font-size:12px; background:#16314ed9; border:2px solid #77dbe4 }
     #pad button:last-child { border-color:#ffbd8e; background:#652c40de }
     #pad button:active { background:#efaa70; color:#141727 }
-    @media(pointer:coarse),(max-width:740px){ #pad{display:flex} }
+    #stick { display:none; position:absolute; bottom:max(12px,env(safe-area-inset-bottom));
+      left:max(15px,env(safe-area-inset-left)); width:clamp(90px,27vh,118px); aspect-ratio:1;
+      touch-action:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+      border-radius:50%; border:2px solid #90dfedba; background:#0d20399e;
+      box-shadow:inset 0 0 0 4px #101b3380,0 2px 6px #050d2359; place-items:center }
+    #stick::before { content:''; position:absolute; inset:14%; border:1px solid #a2eeff42;
+      border-radius:50%; pointer-events:none }
+    #stick span { width:40%; aspect-ratio:1; border-radius:50%; border:2px solid #c4fcff;
+      background:#398399; box-shadow:inset 0 3px 0 #77d7dd,inset 0 -4px 0 #204561,0 3px 5px #05152888;
+      pointer-events:none; will-change:transform }
+    #stick:active span { background:#50b8bf }
+    @media(any-pointer:coarse),(max-width:740px){ #pad{display:flex} #stick{display:grid} }
+    @media(orientation:portrait) and (min-height:540px){
+      #stick { top:calc(100% + 12px); bottom:auto; width:clamp(90px,28vw,118px) }
+      #pad { top:calc(100% + 38px); bottom:auto }
+    }
     @media(orientation:portrait) and (max-width:740px){
-      #pad { top:calc(100% + 12px); bottom:auto }
       #panel { top:auto; bottom:calc(100% + 6px) }
     }
-    @media(max-height:390px){ #panel{font-size:10px;padding:6px} #pad{bottom:4px} }
+    @media(max-height:390px){ #panel{font-size:10px;padding:6px} }
   </style>
 </head>
 <body>
   <main>
     <canvas id="game" width="480" height="270" aria-label="Colégio. J ataca, K esquiva. Use WASD, as setas ou arraste para andar. F3 abre o diagnóstico."></canvas>
     <button type="button" id="toggle" data-action="debug" aria-controls="panel" aria-pressed="false">F3</button>
+    <div id="stick" role="group" aria-label="Analógico de movimento"><span></span></div>
     <nav id="pad" aria-label="Combate">
       <button type="button" data-action="dash">Dash</button>
       <button type="button" data-action="attack">Ataque</button>
