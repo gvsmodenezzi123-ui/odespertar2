@@ -47,11 +47,14 @@ class Physics {
   if(i.jump)p.buffer=tune.buffer
   if(p.ground)p.grace=tune.coyote
   if(i.x&&!p.dash&&!p.attack&&!p.stun)p.face=i.x
-  if(i.dash&&!p.cd&&!p.airDash&&!p.stun){
+  const a=p.attack
+  const jumpCancel=a&&a.index<2&&a.confirmed&&a.t>=a.wind&&a.t<=a.last+3
+  if(i.dash&&(!a||a.t>=a.end-5)&&!p.cd&&!p.airDash&&!p.stun){
    p.face=i.x||p.face;p.dash=tune.dash;p.cd=tune.cooldown
    p.attack=null;p.vy=0;p.airDash=!p.ground;g.send('dash',p)
   }
-  if(!p.dash&&!p.stun&&p.buffer){
+  if(!p.dash&&!p.stun&&p.buffer&&(!a||jumpCancel)){
+   if(jumpCancel&&(p.ground||p.grace))p.attack=null
    if(i.down&&p.ground?.one){
     p.drop=p.ground;p.ground=null;p.grace=0;p.buffer=0;p.vy=2.2
    }else if(p.ground||p.grace>0){
@@ -59,13 +62,13 @@ class Physics {
    }
   }
   if(p.buffer)p.buffer--
-  if(p.dash)p.vx=p.face*tune.dashSpeed
+  if(p.dash)p.vx=p.dash>10?-p.face*.55:p.face*tune.dashSpeed
   else if(!p.stun){
    const max=tune.speed*(g.awake?1.37:1)*(p.attack&&p.ground?.64:1)
    p.vx=toward(limit(p.vx,-max,max),i.x*max,p.ground?1.35:.86)
   }
   let prevY=p.y
-  p.x=limit(p.x+p.vx,10,room.width-10)
+  p.x=constrain(g,p.x+p.vx,p.x,p.y)
   if(p.ground&&!footOn(p.x,p.ground))p.ground=null
   if(p.ground&&!p.ground.one)p.y=floorAt(room,p.x)
   if(!p.ground&&!p.dash){
@@ -85,6 +88,7 @@ class Physics {
     p.ground=top;p.y=level;p.vy=0;p.airDash=false;p.grace=tune.coyote
    }
   }
+  p.x=constrain(g,p.x,p.x,p.y)
   if(!p.ground&&p.grace)p.grace--
   if(p.drop&&p.y>p.drop.y+2)p.drop=null
   if(p.ground&&!p.dash&&Math.abs(p.vx)>.6&&g.time%11===0)g.send('step',p,g.id)

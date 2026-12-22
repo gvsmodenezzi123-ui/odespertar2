@@ -40,7 +40,7 @@ function hud(){
  }
  if(paint.debug){
   const count=game.mobs.count()+game.shots.count()+game.npcs().length+Number(!!b)+1
-  text('debugger',fps+' FPS'+'  ·  '+count+' entidades  ·  '+anim(p)+'  ·  '+(b?b.state+' '+b.move:'—')+'  ·  '+game.state+'  ·  stop '+game.hitstop+'  ·  '+['Exploração','Tensão','Ruína'][sound.state]+' · pool misses '+[game.mobs,game.shots,paint.bits,paint.texts,paint.ghosts].reduce((n,p)=>n+p.missed,0))
+  text('debugger',fps+' FPS'+'  ·  '+count+' entidades  ·  '+anim(p)+'  ·  '+(b?b.state+' '+b.move:'—')+'  ·  '+game.state+'  ·  stop '+game.hitstop+'  ·  '+['Exploração','Tensão','Ruína'][sound.state]+' · TV −'+(game.awake?DRAIN:0)+'/s · pool misses '+[game.mobs,game.shots,paint.bits,paint.texts,paint.ghosts].reduce((n,p)=>n+p.missed,0))
  }
 }
 function clear(){

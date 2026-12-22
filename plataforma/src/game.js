@@ -1,15 +1,5 @@
 const bossBox=b=>rect(b.x-55,b.y-67,110,67)
-const mobBox=m=>rect(m.x-11,m.y-(m.kind==='wing'?20:28),22,m.kind==='wing'?20:28)
-const swings=[
- {wind:3,last:6,end:14,reach:42,power:1},
- {wind:4,last:8,end:16,reach:46,power:1.23},
- {wind:7,last:12,end:24,reach:57,power:2.24}
-]
-function blade(p){
- const a=p.attack
- if(!a||a.t<a.wind||a.t>a.last)return null
- return rect(p.x+(p.face>0?-9:9-a.reach-9),p.y-38,a.reach+9,40)
-}
+const mobBox=m=>m.kind==='brute'?rect(m.x-17,m.y-43,34,43):rect(m.x-11,m.y-(m.kind==='wing'?20:28),22,m.kind==='wing'?20:28)
 function anim(p){
  return p.stun?'Hurt':p.dash?'Dash':p.attack?'Attack '+(p.attack.index+1):!p.ground?(p.vy<0?'Jump':'Fall'):Math.abs(p.vx)>.24?'Run':'Idle'
 }
@@ -20,7 +10,7 @@ class Game {
   this.hero={hp:105,maxHP:105,tv:90,maxTV:90,damage:13,level:1,xp:0,next:52}
   this.enter(0)
  }
- send(type,o=this.hero,value=0){this.events.push({type,x:o.x,y:o.y,value})}
+ send(type,o=this.hero,value=0){this.events.push({type,x:o.x,y:o.y,value,dir:this.hero.face,stage:this.hero.attack?.index||0})}
  notify(msg,ticks=126){this.message=msg;this.messageTime=ticks}
  enter(id,back=false,restart=false){
   this.id=id;this.map=ROOMS[id];this.boss=null;this.state='PLAY';this.awake=false;this.roomTime=0
@@ -33,13 +23,10 @@ class Game {
   Object.assign(p,{face:back?-1:1,attack:null,combo:0,chain:0,queue:0,flash:0,inv:35})
   this.reason=''
   this.cam=limit(x-192,0,this.map.width-WIDTH)
-  this.map.spawns.forEach(([kind,x,k],i)=>{
-   const tile=this.map.tiles[k],max=kind==='claw'?50:kind==='wing'?29:39
-   this.mobs.take({kind,tile,x,y:tile.y-(kind==='wing'?20:0),start:x,hp:max,max,face:-1,timer:32+11*i,flash:0,stun:0,state:'watch',aim:null})
-  })
+  stageFight(this)
   this.messageTime=0
   if(id===3){
-   this.boss={x:387,y:FLOOR,hp:1240,max:1240,face:-1,timer:85,state:'entry',cycle:0,move:'',flash:0}
+   this.boss={x:387,y:FLOOR,hp:DRAGON_HP,max:DRAGON_HP,face:-1,timer:85,state:'entry',cycle:0,move:'',flash:0}
    p.tv=p.maxTV
   }
   if(restart){p.hp=p.maxHP;p.tv=p.maxTV}
@@ -90,70 +77,45 @@ class Game {
   const a=p.attack
   if(!a)return
   a.t++
+  if(a.t>=a.wind&&a.t<=a.last){
+   let step=a.step*p.face
+   if(this.boss&&(this.boss.x-p.x)*p.face>0)step=p.face*Math.min(a.step,Math.max(0,Math.abs(this.boss.x-p.x)-57))
+   p.x=constrain(this,p.x+step,p.x,p.y)
+   if(p.ground&&!p.ground.one)p.y=floorAt(this.map,p.x)
+  }
   let hit=blade(p)
   if(hit){
    const impact=(e,boss)=>{
     if(a.hits.has(e))return
-    a.hits.add(e)
-    let power=a.power*(this.awake?2.08:1)
-    if(boss)power*=e.state==='open'?1.55:e.state==='rush'?.45:1
-    const raw=Math.round(p.damage*power)
+    a.hits.add(e);a.confirmed=true
+    let power=a.power*(this.awake?1.72:1)
+    if(boss)power*=e.state==='open'?1.23:e.state==='rush'?.14:.34
+    if(e.guard&&a.index!==2)power*=.42
+    const raw=Math.round((boss?limit(p.damage,21,28):p.damage)*power)
     // Even an exceptionally high level must play the awakened phase.
     const dmg=boss&&!this.awake?Math.min(raw,e.hp-e.max/2):Math.min(raw,e.hp)
     e.hp=Math.max(0,e.hp-dmg);e.flash=2
-    this.hitstop=Math.max(this.hitstop,[3,4,6][a.index])
+    this.hitstop=Math.max(this.hitstop,a.stop)
     this.send(a.index===2?'heavy':'hit',e,dmg)
     if(boss){
      if(e.hp===0){this.end('victory');return}
-     if(this.awake)p.tv=Math.min(p.maxTV,p.tv+(a.index===2?4:1.3))
+     if(this.awake)p.tv=Math.min(p.maxTV,p.tv+(a.index===2?3:1))
      this.awaken()
     }else if(!e.hp){
      e.live=false;this.kills++;this.gain(e.kind==='archer'?25:19);this.send('shatter',e)
     }else{
-     e.stun=8;e.x=limit(e.x+p.face*(a.index===2?14:4),e.tile.x+9,e.tile.x+e.tile.w-9)
-     if(a.index===2){e.state='watch';e.timer=22}
+     recoil(this,e,a)
     }
+   }
+   for(const r of this.cover)if(r.hp&&!a.hits.has(r)&&overlap(hit,r)){
+    a.hits.add(r);r.hp=Math.max(0,r.hp-Math.round(p.damage*a.power));r.flash=2
+    this.hitstop=a.stop;this.send(r.hp?'hit':'shatter',{x:r.x+16,y:FLOOR},Math.round(p.damage*a.power))
    }
    for(let m of this.mobs.slots)if(m.live&&overlap(hit,mobBox(m)))impact(m,false)
    if(this.boss&&this.boss.state!=='entry'&&overlap(hit,bossBox(this.boss)))impact(this.boss,true)
    for(let q of this.shots.slots)if(q.live&&q.kind==='bolt'&&overlap(hit,q)){q.live=false;this.send('shatter',q)}
   }
   if(a.t>=a.end)p.attack=null
- }
- monsters(){
-  let p=this.hero
-  for(let e of this.mobs.slots)if(e.live){
-   if(e.flash)e.flash--
-   if(e.stun){e.stun--;continue}
-   let dx=p.x-e.x,dy=p.y-e.y,dist=Math.hypot(dx,dy)
-   if(Math.abs(dx)>300&&e.state!=='wind')continue
-   if(e.kind!=='wing'&&!e.tile.one)e.y=floorAt(this.map,e.x)
-   if(e.timer)e.timer--
-   if(e.state==='wind'){
-    if(e.timer)continue
-    if(e.kind==='archer'){
-     let angle=Math.atan2(e.aim.y-(e.y-20),e.aim.x-e.x)
-     this.shots.take({x:e.x-4,y:e.y-23,w:9,h:8,vx:Math.cos(angle)*3.2,vy:Math.sin(angle)*3.2,life:110,kind:'bolt',dmg:17})
-    }else{
-     if(overlap(hurtbox(p),e.aim))this.hurt(18,e.face)
-     this.send('claw',e)
-    }
-    e.state='recover';e.timer=42;continue
-   }
-   if(e.state==='recover'){if(!e.timer){e.state='watch';e.timer=26}continue}
-   e.face=Math.sign(dx)||e.face
-   if(e.kind==='wing'){
-    if(dist>24){e.x+=dx/dist*1.14;e.y+=dy/dist*.96}
-   }else if(e.kind==='claw'&&Math.abs(dx)>23){
-    e.x=limit(e.x+e.face*.97,e.tile.x+11,e.tile.x+e.tile.w-11)
-   }
-   let ranged=e.kind==='archer'
-   if(!e.timer&&e.x>this.cam+12&&e.x<this.cam+WIDTH-12&&(ranged?dist<249:dist<40)){
-    e.state='wind';e.timer=ranged?41:27
-    e.aim=ranged?rect(p.x,p.y-15,1,1):rect(e.x+(e.face>0?-6:-41),e.y-30,47,33)
-    this.send('warn',e)
-   }
-  }
  }
  pattern(){
   const b=this.boss,p=this.hero,two=this.awake
@@ -166,22 +128,26 @@ class Game {
   }
   if(b.state==='watch'){
    if(b.timer)return
-   b.move=['rasante','baforada','onda','baforada','rasante','onda'][b.cycle++%6]
+   b.move=['rasante','arco','onda','baforada','arco','rasante','onda'][b.cycle++%7]
    b.state='warn';b.timer=two?42:56
    b.start=b.timer;b.face=b.x<WIDTH/2?1:-1
    let width=two?149:115
    b.area=b.move==='baforada'?rect(limit(p.x-width/2,0,WIDTH-width),FLOOR-104,width,104):
     b.move==='rasante'?rect(0,FLOOR-37,WIDTH,37):rect(0,FLOOR-21,WIDTH,21)
+   if(b.move==='arco'){b.face=p.x<b.x?-1:1;dragonArc(this,b)}
    this.send('warn',b)
   }else if(b.state==='warn'){
    if(b.timer)return
    this.send('roar',b)
    if(b.move==='rasante'){b.state='rush';b.timer=two?30:37;b.from=b.x;b.length=b.timer;b.to=b.face===1?390:90}
+   else if(b.move==='arco'){launch(this,b);b.state='cast';b.timer=b.arc.flight}
    else if(b.move==='baforada'){b.state='breath';b.timer=two?48:42}
    else{
     b.state='open';b.timer=two?61:78
     this.shots.take({x:0,y:FLOOR-21,w:WIDTH,h:21,vx:0,vy:0,life:two?21:19,kind:'wave',dmg:two?34:25})
    }
+  }else if(b.state==='cast'){
+   if(!b.timer){b.state='open';b.timer=two?56:75}
   }else if(b.state==='rush'){
    b.x=b.to+(b.from-b.to)*b.timer/b.length
    if(overlap(hurtbox(p),rect(b.x-69,FLOOR-37,138,37)))this.hurt(two?35:27,b.face)
@@ -191,22 +157,16 @@ class Game {
    if(!b.timer){b.state='open';b.timer=two?44:64}
   }else if(b.state==='open'&&!b.timer){b.state='watch';b.timer=two?18:34}
  }
- missiles(){
-  let p=this.hero
-  for(let s of this.shots.slots)if(s.live){
-   s.x+=s.vx;s.y+=s.vy
-   if(--s.life<=0||s.x>this.map.width||s.x+s.w<0||s.y>HEIGHT)s.live=false
-   else if(overlap(s,hurtbox(p))){
-    this.hurt(s.dmg,Math.sign(s.vx))
-    if(s.kind==='bolt')s.live=false
-   }
-  }
- }
  tick(){
   if(this.state!=='PLAY')return
+  for(const e of [...this.mobs.slots,...this.cover])if(e.flash)e.flash--
+  if(this.awake){
+   this.hero.tv=Math.max(0,this.hero.tv-DRAIN/60)
+   if(!this.hero.tv){this.end('Tensão Vital esgotada');return}
+  }
   // As bordas dos botões permanecem na fila durante a pausa de impacto.
   if(this.hitstop){
-   for(const e of [this.hero,this.boss,...this.mobs.slots])if(e?.flash)e.flash--
+   for(const e of [this.hero,this.boss])if(e?.flash)e.flash--
    this.hitstop--;return
   }
   this.time++;this.roomTime++;if(this.messageTime)this.messageTime--
@@ -228,14 +188,12 @@ class Game {
    }
   }
   this.attack(i)
-  if(this.state!=='PLAY')return
+  if(this.hitstop||this.state!=='PLAY')return
   if(this.boss)this.pattern()
-  else this.monsters()
-  this.missiles()
+  else enemies(this)
+  projectiles(this)
   if(this.state!=='PLAY')return
   if(this.awake){
-   p.tv=Math.max(0,p.tv-6.5/60)
-   if(!p.tv){this.end('Tensão Vital esgotada');return}
    if(p.tv<p.maxTV*.25&&this.time%34===0)this.send('alarm')
   }
   let goal=limit(p.x-WIDTH*.5+p.face*45,0,this.map.width-WIDTH)

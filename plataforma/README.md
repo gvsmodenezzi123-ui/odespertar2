@@ -24,3 +24,21 @@ Abra index.html no navegador. O HTML contém a arte, o áudio procedural e o jog
 - src/pixels.js usa art/cast.webp com células de 160 × 128, quatro colunas e âncora no centro da base. Para trocar uma sequência use paint.atlas.replace('Run0', imagem, 160, 128, 4, 0). O Dragão usa src/wyrm.js.
 - src/audio.js controla as três trilhas. Para substituir um som associe um AudioBuffer à chave correspondente em sound.samples após a inicialização.
 - src/main.js cuida de toque, teclado, menus, checkpoint e agendamento. shell.html é a página usada pelo empacotador.
+
+## Revisão de combate • Meiryo
+
+O módulo src/combat.js define os golpes, as patrulhas, armadura, cobertura e projéteis. src/strike.js desenha poses, rastros, guarda e varredura. src/game.js coordena os impactos e os padrões do Dragão. A mira do meteoro e o projétil usam a mesma curva.
+
+| Golpe | Contato | Hitstop | Dash normal | Dash no Voto | Salto após acertar |
+|---|---|---|---|---|---|
+| Horizontal | 3–6 | 3 | 9–13 | 6–10 | 3–9 |
+| Ascendente | 4–9 | 4 | 12–16 | 9–13 | 4–12 |
+| Finalizador | 7–13 | 6 | 20–24 | 17–21 | sem cancelamento |
+
+Valores em quadros de 60 Hz, com o primeiro quadro numerado como 1. O salto requer chão ou tolerância de borda. A esquiva tem dois quadros de preparação dentro dos 12 de invulnerabilidade. A recarga é de 43 quadros. O comando recebido na pausa de impacto é processado no primeiro quadro de retomada.
+
+Os armários da 2-B e da galeria seguram disparos. Pule ou quebre a cobertura. O pesado resiste à interrupção por dois golpes leves. O terceiro golpe do combo quebra a guarda de uma vez.
+
+O Dragão tem 4.100 HP. A base de dano de Shin contra o chefe é limitada ao intervalo 21–28 antes dos multiplicadores. O Dragão recebe 34% em guarda, 14% na investida e 123% na abertura. O Voto multiplica o dano por 1,72 e a velocidade por 1,37. O dreno é de 5,2 unidades por segundo, inclusive no hitstop. Acertos no chefe devolvem 1, 1 e 3 unidades. O HP continua vulnerável.
+
+No treino do ginásio, reduza o chefe até a metade e pare de atacar. Se ficar parado, os ataques matam Shin. Se continuar desviando sem acertar, a Tensão Vital acaba em cerca de 22 segundos no nível 3. F3 exibe estados, quadros do ataque, colisões, dreno e hitstop. Os testes de derrota usam apenas comandos do jogo desde a entrada no ginásio.

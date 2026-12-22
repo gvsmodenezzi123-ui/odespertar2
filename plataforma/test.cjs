@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 process.chdir(__dirname)
 const {Chapter,Game,Clock,Physics,FLOOR,ROOMS,tune}=vm.runInNewContext(
- ['physics','rooms','game','story'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n')+
+ ['physics','rooms','combat','game','story'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n')+
  ';({Chapter,Game,Clock,Physics,FLOOR,ROOMS,tune})')
 let passed=0
 function test(name,fn){fn();console.log('✓',name);passed++}
@@ -64,7 +64,7 @@ test('Rampa contínua sem perder contato nem HP',()=>{
 })
 test('Entrada do dragão sem dano e sem vitória automática',()=>{
  const g=new Chapter('boss');g.hero.x=310;tap(g,'attack');frames(g,84)
- assert.equal(g.boss.state,'entry');assert.equal(g.boss.hp,1240);g.tick();assert.equal(g.boss.state,'watch')
+ assert.equal(g.boss.state,'entry');assert.equal(g.boss.hp,4100);g.tick();assert.equal(g.boss.state,'watch')
 })
 function ready(){const g=new Chapter('boss');frames(g,85);return g}
 test('Respawn sem realocação, XP persistente e atributos automáticos',()=>{
@@ -82,30 +82,30 @@ test('Combo de 3 golpes, hitstop de 3/4/6, flash de dois quadros e buffer',()=>{
   g.tick()
   if(g.hitstop){
    history.push(g.hitstop);assert.equal(b.flash,2)
-   if(g.hitstop===6)tap(g,'dash')
+   if(g.hitstop===6)tap(g,'attack')
    g.tick();assert.equal(b.flash,1);g.tick();assert.equal(b.flash,0)
    while(g.hitstop)g.tick()
    if(history.length===3)break
   }
  }
- assert.deepEqual(history,[3,4,6]);g.tick();assert(g.hero.dash>0)
+ assert.deepEqual(history,[3,4,6]);g.tick();assert(g.hero.queue>0)
 })
 test('Voto pelo HP crítico, preserva todo o HP do chefe, não vence sozinho',()=>{
  let g=ready(),p=g.hero;p.inv=0;g.hurt(99);assert(!g.awake)
- p.inv=0;g.hurt(1);assert(g.awake);assert.equal(g.boss.hp,1240)
- frames(g,2300);assert.equal(g.state,'DEAD');assert.equal(g.boss.hp,1240);assert.equal(g.reason,'HP esgotado')
+ p.inv=0;g.hurt(1);assert(g.awake);assert.equal(g.boss.hp,4100)
+ frames(g,2300);assert.equal(g.state,'DEAD');assert.equal(g.boss.hp,4100);assert.equal(g.reason,'HP esgotado')
 })
 test('Fase 2 por dano e derrota por dreno com HP positivo',()=>{
  let g=ready(),p=g.hero
- g.boss.hp=627;p.x=308;tap(g,'attack');frames(g,4)
- assert.equal(g.boss.hp,620);assert(g.awake);assert.equal(p.hp,p.maxHP);assert.equal(g.state,'PLAY')
+ g.boss.hp=2055;p.x=308;tap(g,'attack');frames(g,4)
+ assert.equal(g.boss.hp,2050);assert(g.awake);assert.equal(p.hp,p.maxHP);assert.equal(g.state,'PLAY')
  p.tv=.4;frames(g,22);assert.equal(g.state,'DEAD');assert.equal(g.reason,'Tensão Vital esgotada');assert(p.hp>0)
- g.restart();assert(!g.awake&&g.boss.hp===1240&&p.tv===p.maxTV)
+ g.restart();assert(!g.awake&&g.boss.hp===4100&&p.tv===p.maxTV)
 })
 test('Sem atacar, o dragão não perde HP. Os três padrões foram anunciados.',()=>{
  let g=ready(),seen=new Set()
  for(let i=0;i<1111;i++){g.tick();if(g.boss.state==='warn')seen.add(g.boss.move)}
- assert.equal(seen.size,3);assert.equal(g.boss.hp,1240);assert.notEqual(g.state,'WON')
+ assert.equal(seen.size,4);assert.equal(g.boss.hp,4100);assert.notEqual(g.state,'WON')
 })
 test('Onda alcança quem fica no chão e permite salto bem cronometrado',()=>{
  for(let jump of [true,false]){
@@ -122,7 +122,8 @@ function clearRoof(g){
   if(g.hitstop){g.tick();continue}
   let tile=p.ground
   let nearEdge=tile&&!tile.one&&tile.x+tile.w<g.map.width&&tile.x+tile.w-p.x<8
-  let enemy=g.mobs.slots.find(e=>e.live&&e.x>=p.x-3&&e.x-p.x<42&&Math.abs(e.y-p.y)<29)
+  let obstacle=g.cover.some(r=>r.hp&&r.x>p.x&&r.x-p.x<41)
+  let enemy=obstacle||g.mobs.slots.find(e=>e.live&&e.x>=p.x-3&&e.x-p.x<42&&Math.abs(e.y-p.y)<29)
   hold(g,'right',!enemy||!tile)
   if(enemy&&!p.attack)tap(g,'attack')
   if(nearEdge&&!enemy)hold(g,'jump',true)
@@ -133,27 +134,39 @@ function clearRoof(g){
  console.log('trecho',g.map.name,'HP',g.hero.hp,'posição',Math.round(g.hero.x),'nível',g.hero.level)
  assert.equal(g.id,3)
 }
-function win(g){
+function win(g,fail=""){
+ let elapsed=0
  let p=g.hero,seenSecond=false,actions=0
- for(let n=0;n<4500&&g.state==='PLAY';n++){
+ for(let n=0;n<9000&&g.state==='PLAY';n++){
+  elapsed++
+  if(fail==='stand'&&g.awake){g.input.clear();g.tick();continue}
   if(g.hitstop){g.tick();continue}
   const b=g.boss,dx=b.x-p.x
   let move=Math.abs(dx)>74?Math.sign(dx):0
-  if(b.state==='warn'&&b.move==='baforada'||b.state==='breath'){
+  if(b.state==='warn'&&['arco','baforada'].includes(b.move)||b.state==='breath'||b.state==='cast'||g.shots.slots.some(s=>s.live&&s.kind==='burst')){
    const r=b.area
    if(p.x>r.x-12&&p.x<r.x+r.w+12)move=r.x+r.w<451?1:-1
    else move=0
   }
-  let needJump=b.state==='warn'&&b.timer<9&&b.move!=='baforada'
+  let needJump=b.state==='warn'&&b.timer<9&&['rasante','onda'].includes(b.move)
   hold(g,'jump',needJump||!p.ground&&p.vy<0)
   if(!move&&!p.attack&&Math.sign(dx)!==p.face)move=Math.sign(dx)
   hold(g,'right',move===1);hold(g,'left',move===-1)
-  if(!p.attack&&Math.abs(dx)<86&&!(b.state==='warn'&&b.move==='baforada')&&b.state!=='breath'){tap(g,'attack');actions++}
+  if(!(fail&&g.awake)&&!p.attack&&!(b.state==='warn'&&b.timer<27)&&b.state!=='cast'&&Math.abs(dx)<86&&!(b.state==='warn'&&b.move==='baforada')&&b.state!=='breath'){tap(g,'attack');actions++}
   g.tick()
-  if(g.awake)seenSecond=true
+  if(g.awake&&!seenSecond){seenSecond=true;console.log('fase 2',n/60,p.hp)}
+  if(g.state!=='PLAY')console.log('tempo total',n/60,p.tv)
  }
  console.log('combate',actions,'comandos',p.hp,'HP restante',g.state,g.reason||'')
- assert(seenSecond);assert(g.after||g.state==='WON')
+ assert(seenSecond)
+ if(fail){
+  assert.equal(g.state,'DEAD')
+  assert.equal(g.reason,fail==='stand'?'HP esgotado':'Tensão Vital esgotada')
+  if(fail==='dodge')assert(p.hp>0)
+  return
+ }
+ assert(elapsed-85>=2700&&elapsed-85<=5400)
+ assert(g.after||g.state==='WON')
 }
 test('Campanha do início à fenda, exclusivamente por comandos',()=>{
  let g=new Chapter()
@@ -169,4 +182,38 @@ test('Campanha do início à fenda, exclusivamente por comandos',()=>{
  assert.equal(g.state,'WON')
 })
 test('Treino do chefe também pode ser vencido no nível 3',()=>win(new Chapter('boss')))
+test('Fase 2 sem comandos mata por HP',()=>win(new Chapter('boss'),'stand'))
+test('Fase 2 desviando sem bater mata por dreno',()=>win(new Chapter('boss'),'dodge'))
+test('Dash só cancela a recuperação final e salto exige confirmação',()=>{
+ const g=ready(),p=g.hero;p.x=308
+ tap(g,'attack');frames(g,3);tap(g,'dash');frames(g,4)
+ assert(!p.dash&&p.attack)
+ g.input.press('jump');g.tick();assert(!p.attack&&p.vy<0)
+ const miss=ready()
+ tap(miss,'attack');frames(miss,3);tap(miss,'jump');miss.tick()
+ assert(miss.hero.attack&&miss.hero.ground)
+ frames(miss,5);tap(miss,'dash');miss.tick()
+ assert(miss.hero.dash&&!miss.hero.attack)
+})
+test('Armadura resiste a dois golpes e quebra no finalizador',()=>{
+ const g=new Game();g.enter(1);const brute=g.mobs.slots[2]
+ for(const e of g.mobs.slots)if(e!==brute)e.live=false
+ g.hero.x=378;brute.state='wind';brute.timer=48;brute.aim={x:500,y:0,w:1,h:1}
+ for(let i=0;i<3;i++){
+  tap(g,'attack')
+  for(let k=0;k<40&&!g.hitstop;k++)g.tick()
+  assert(g.hitstop)
+  assert.equal(brute.guard,2-i)
+  if(i<2){assert.equal(brute.state,'wind');while(g.hero.attack)g.tick()}
+ }
+ assert.equal(brute.state,'stagger');assert(brute.stun>0)
+})
+test('Cobertura intercepta projéteis e libera a passagem ao quebrar',()=>{
+ const g=new Game();g.enter(1);g.mobs.clear()
+ const r=g.cover[0];g.hero.x=r.x-12
+ const shot=g.shots.take({x:r.x+34,y:208,w:9,h:8,dmg:17,vx:-4,vy:0,kind:'bolt',life:90})
+ go(g,5);assert(!shot.live);assert(g.hero.x<r.x)
+ for(let i=0;i<100;i++){if(!g.hero.attack)tap(g,'attack');g.tick()}
+ assert(!r.hp);go(g,23);assert(g.hero.x>r.x+r.w)
+})
 console.log(passed,'testes aprovados')

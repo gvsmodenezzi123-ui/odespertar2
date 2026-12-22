@@ -16,7 +16,7 @@ function gauges(c,g){
  bar(351,19,46,1-p.cd/tune.cooldown,'#64ffe4')
  if(b&&b.state!=='entry'){
   const warn=b.state==='warn'
-  const move={baforada:'Baforada',rasante:'Rasante',onda:'Onda de choque'}
+  const move={baforada:'Baforada',rasante:'Rasante',onda:'Cauda',arco:'Meteoro'}
   label(c,'Dragão  /  Fase '+(g.awake?2:1)+(warn?'  •  '+move[b.move]:g.awake?'  •  Voto de Sacrifício':''),240,249,warn?'#ffb885':'#fff0ba')
   bar(124,255,232,b.hp/b.max,'#ff5745')
  }

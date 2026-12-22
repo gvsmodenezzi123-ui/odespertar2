@@ -51,7 +51,7 @@ class Soundtrack {
    const m=(i,f,d,v,w='triangle',end=f)=>this.sound(f,d,v,w,end,this.stems[i],t)
    if(k%4===0){
     m(0,root,1.5,.087,'sine');m(0,root*1.5,1.7,.061,'sine')
-    m(1,148,.23,.24,'sine',40);m(2,root*.375,.84,.31,'sine');m(2,108,.31,.29,'triangle',32)
+    m(1,148,.23,.24,'sine',40);m(2,root*.25,.89,.38,'sine');m(2,108,.31,.29,'triangle',32)
    }
    let melody=[2,0,0,3,2.38,0,1.5,0,0,0,2,0,3,0,0,0][k]
    if(melody){m(0,root*melody,.95,.078);m(0,root*melody*2,.46,.018,'sine');m(1,root*melody,.31,.052)}
@@ -64,11 +64,12 @@ class Soundtrack {
  event(e){
   if(!this.ctx||!this.on)return
   let a=this.ctx,t=a.currentTime,k=e.type
-  if(['hit','heavy','vow','roar','hurt'].includes(k)){
+  if(['break','hit','heavy','vow','roar','hurt'].includes(k)){
    let v=this.music.gain;v.cancelScheduledValues(t);v.setValueAtTime(.31,t);v.setTargetAtTime(1,t+.06,.085)
   }
   if(this.samples[k]){let s=a.createBufferSource();s.buffer=this.samples[k];s.connect(this.master);s.start();return}
-  const n=(...args)=>this.sound(...args)
+  const pitch=['hit','swing','heavy'].includes(k)?[1,1.23,.74][e.stage||0]*(.97+Math.random()*.06):1
+  const n=(f,d,v,w,end=f)=>this.sound(f*pitch,d,v,w,end*pitch)
   switch(k){
    case 'phone':n(880,.18,.08,'sine',988);this.sound(1318,.25,.07,'sine',1318,this.master,t+.13);break
    case 'uniform':n(2350,.38,.15,'noise',560);break
@@ -82,6 +83,7 @@ class Soundtrack {
    case 'jump':n(235,.149,.111,'triangle',552);n(620,.105,.09,'noise',1990);break
    case 'land':n(145,.146,.16,'triangle',51);n(1230,.1,.113,'noise',155);break
    case 'dash':n(4810,.17,.235,'noise',125);n(300,.23,.13,'sine',51);break
+   case 'break':n(6500,.39,.29,'noise',610);n(720,.21,.13,'triangle',140);break
    case 'swing':n(553,.155,.16,'noise',4100);break
    case 'text':n(780,.084,.065,'triangle',988);break
    case 'warn':n(638,.237,.118,'triangle',1050);break

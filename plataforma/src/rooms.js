@@ -9,10 +9,10 @@ const ROOMS=[
   [['claw',215,0],['wing',318,0],['archer',465,0],['claw',585,0],['wing',676,0]],
   [[313,196,'shard'],[565,214,'food']],[250,455,20]),
  room('Meiryo • Sala 2-B',816,[],
-  [['claw',184,0],['wing',273,0],['claw',406,0],['archer',523,0],['claw',671,0]],
+  [['claw',184,0],['wing',273,0],['brute',406,0],['archer',523,0],['claw',671,0]],
   [[134,215,'food'],[460,214,'shard'],[715,215,'food']]),
  room('Meiryo • Galeria do ginásio',816,[[104,181,139],[454,176,154]],
-  [['wing',221,1],['claw',241,0],['archer',379,0],['claw',504,0],['wing',562,2],['claw',687,0]],
+  [['wing',221,1],['claw',241,0],['archer',379,0],['brute',504,0],['wing',562,2],['claw',687,0]],
   [[154,162,'shard'],[539,157,'food'],[723,214,'food']]),
  room('Meiryo • Ginásio central',480)
 ]
