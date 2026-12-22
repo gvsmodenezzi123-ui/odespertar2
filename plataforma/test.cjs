@@ -1,0 +1,151 @@
+// Os auxiliares deste arquivo só são executados pelo Node. Nada é incluído no jogo.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+process.chdir(__dirname)
+const {Chapter,Game,Clock,Physics,FLOOR,ROOMS,tune}=vm.runInNewContext(
+ ['physics','rooms','game','story'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n')+
+ ';({Chapter,Game,Clock,Physics,FLOOR,ROOMS,tune})')
+let passed=0
+function test(name,fn){fn();console.log('✓',name);passed++}
+function frames(g,n){for(let i=0;i<n;i++)g.tick()}
+function tap(g,k){g.input.press(k);g.input.release(k)}
+function hold(g,k,v){if(v)g.input.press(k);else if(g.input.held.has(k))g.input.release(k)}
+function read(g){let n=0;while(g.state==='TEXT'&&n++<20)g.advance();assert(n<20)}
+function go(g,n){hold(g,'right',true);frames(g,n);hold(g,'right',false)}
+test('60 atualizações por segundo em monitores de 30, 60, 90, 120 e 144 Hz',()=>{
+ for(let hz of [30,60,90,120,144]){
+  let clock=new Clock(),n=0
+  for(let i=0;i<5*hz;i++)clock.advance(1000/hz,()=>n++)
+  assert.equal(n,300)
+ }
+})
+test('Pulo curto, pulo completo e queda acelerada',()=>{
+ function jump(n){
+  let g=new Game(),h=233,apex=0
+  g.input.press('jump')
+  for(let i=0;i<60;i++){
+   if(i===n)g.input.release('jump')
+   g.tick()
+   if(h>g.hero.y){h=g.hero.y;apex=i}
+   if(g.hero.ground){assert(i-apex<=apex+1);return FLOOR-h}
+  }
+ }
+ let full=jump(40),short=jump(1)
+ console.log('altura',full.toFixed(2),short.toFixed(2));assert(full>=74&&full<80);assert(short<full*.4)
+})
+test('Coyote, entrada antes do pouso e travessia de baixo para cima',()=>{
+ let g=new Game(),p=g.hero
+ p.x=394;go(g,6);g.input.press('jump');g.tick();assert(p.vy<0)
+ g=new Game();p=g.hero;p.x=149;g.input.press('jump')
+ frames(g,30);assert.equal(p.y,181);assert(p.ground.one)
+ hold(g,'jump',false);hold(g,'down',true);g.input.press('jump');g.tick()
+ assert(p.y>181&&!p.ground);hold(g,'down',false);hold(g,'jump',false)
+ while(p.y<213)g.tick()
+ g.input.press('jump');frames(g,5);assert(p.vy<0&&p.y<233)
+})
+test('Dash invulnerável por exatamente 12 quadros, depois recebe o dano',()=>{
+ let g=new Game(),p=g.hero;p.inv=0;tap(g,'dash')
+ for(let i=0;i<12;i++){g.tick();g.hurt(25);assert.equal(p.hp,p.maxHP)}
+ g.tick();g.hurt(25);assert.equal(p.hp,p.maxHP-25);assert(p.cd>0)
+})
+test('Queda cobra HP e devolve à última base sólida',()=>{
+ let g=new Game();g.hero.x=381;go(g,14);frames(g,10)
+ assert.equal(g.hero.hp,81);assert.equal(g.hero.y,FLOOR)
+})
+test('Respawn sem realocação, XP persistente e atributos automáticos',()=>{
+ let g=new Game(),e=g.mobs.slots[0],p=g.hero
+ e.live=false;g.gain(52);assert.equal(p.level,2);assert(p.maxHP>105&&p.damage>13&&p.maxTV>90)
+ Physics.place(p,1078,FLOOR,ROOMS[0].tiles[2]);go(g,2);assert.equal(g.id,1)
+ g.input.press('left');frames(g,14);assert.equal(g.id,0)
+ assert.equal(g.mobs.slots[0],e);assert(e.live&&e.hp===e.max);assert.equal(g.mobs.count(),5);assert.equal(g.mobs.missed,0);assert.equal(p.level,2)
+})
+test('Combo de 3 golpes, hitstop de 3/4/6, flash de dois quadros e buffer',()=>{
+ let g=new Chapter('boss'),b=g.boss,p=g.hero;p.x=308
+ let history=[]
+ for(let i=0;i<110;i++){
+  if(!p.attack&&!g.hitstop)tap(g,'attack')
+  g.tick()
+  if(g.hitstop){
+   history.push(g.hitstop);assert.equal(b.flash,2)
+   if(g.hitstop===6)tap(g,'dash')
+   g.tick();assert.equal(b.flash,1);g.tick();assert.equal(b.flash,0)
+   while(g.hitstop)g.tick()
+   if(history.length===3)break
+  }
+ }
+ assert.deepEqual(history,[3,4,6]);g.tick();assert(g.hero.dash>0)
+})
+test('Voto pelo HP crítico, preserva todo o HP do chefe, não vence sozinho',()=>{
+ let g=new Chapter('boss'),p=g.hero;p.inv=0;g.hurt(99);assert(!g.awake)
+ p.inv=0;g.hurt(1);assert(g.awake);assert.equal(g.boss.hp,1240)
+ frames(g,2300);assert.equal(g.state,'DEAD');assert.equal(g.boss.hp,1240);assert.equal(g.reason,'HP esgotado')
+})
+test('Fase 2 por dano e derrota por dreno com HP positivo',()=>{
+ let g=new Chapter('boss'),p=g.hero
+ g.boss.hp=627;p.x=308;tap(g,'attack');frames(g,4)
+ assert.equal(g.boss.hp,620);assert(g.awake);assert.equal(p.hp,p.maxHP);assert.equal(g.state,'PLAY')
+ p.tv=.4;frames(g,22);assert.equal(g.state,'DEAD');assert.equal(g.reason,'Tensão Vital esgotada');assert(p.hp>0)
+ g.restart();assert(!g.awake&&g.boss.hp===1240&&p.tv===p.maxTV)
+})
+test('Sem atacar, o dragão não perde HP. Os três padrões foram anunciados.',()=>{
+ let g=new Chapter('boss'),seen=new Set()
+ for(let i=0;i<1111;i++){g.tick();if(g.boss.state==='warn')seen.add(g.boss.move)}
+ assert.equal(seen.size,3);assert.equal(g.boss.hp,1240);assert.notEqual(g.state,'WON')
+})
+test('Onda alcança quem fica no chão e permite salto bem cronometrado',()=>{
+ for(let jump of [true,false]){
+  let g=new Chapter('boss');g.boss.cycle=2;g.boss.timer=1;g.tick()
+  frames(g,47);if(jump)g.input.press('jump');frames(g,29)
+  assert.equal(g.hero.hp,jump?133:108)
+ }
+})
+// Teste de percurso usando apenas entradas públicas, sem alterar posição ou HP.
+function clearRoof(g){
+ let n=0
+ while(g.id<3&&g.state==='PLAY'&&n++<6000){
+  let p=g.hero
+  if(g.hitstop){g.tick();continue}
+  let tile=p.ground
+  let nearEdge=tile&&!tile.one&&tile.x+tile.w<g.map.width&&tile.x+tile.w-p.x<8
+  let enemy=g.mobs.slots.find(e=>e.live&&e.x>=p.x-3&&e.x-p.x<42&&Math.abs(e.y-p.y)<29)
+  hold(g,'right',!enemy||!tile)
+  if(enemy&&!p.attack)tap(g,'attack')
+  if(nearEdge&&!enemy)hold(g,'jump',true)
+  if(!tile&&p.vy>0)hold(g,'jump',false)
+  if(!tile&&p.vy>1&&!p.cd&&!p.airDash&&g.map.tiles.every(o=>o.one||p.x<o.x||p.x>=o.x+o.w))tap(g,'dash')
+  g.tick()
+ }
+ console.log('trecho',g.map.name,'HP',g.hero.hp,'posição',Math.round(g.hero.x),'nível',g.hero.level)
+ assert.equal(g.id,3)
+}
+function win(g){
+ let p=g.hero,seenSecond=false,actions=0
+ for(let n=0;n<4500&&g.state==='PLAY';n++){
+  if(g.hitstop){g.tick();continue}
+  const b=g.boss,dx=b.x-p.x
+  let move=Math.abs(dx)>74?Math.sign(dx):0
+  if(b.state==='warn'&&b.move==='baforada'||b.state==='breath'){
+   const r=b.area
+   if(p.x>r.x-12&&p.x<r.x+r.w+12)move=r.x+r.w<451?1:-1
+   else move=0
+  }
+  let needJump=b.state==='warn'&&b.timer<9&&b.move!=='baforada'
+  hold(g,'jump',needJump||!p.ground&&p.vy<0)
+  if(!move&&!p.attack&&Math.sign(dx)!==p.face)move=Math.sign(dx)
+  hold(g,'right',move===1);hold(g,'left',move===-1)
+  if(!p.attack&&Math.abs(dx)<86&&!(b.state==='warn'&&b.move==='baforada')&&b.state!=='breath'){tap(g,'attack');actions++}
+  g.tick()
+  if(g.awake)seenSecond=true
+ }
+ console.log('combate',actions,'comandos',p.hp,'HP restante',g.state,g.reason||'')
+ assert(seenSecond);assert(g.after||g.state==='WON')
+}
+test('Campanha do início à fenda, exclusivamente por comandos',()=>{
+ let g=new Chapter()
+ read(g);go(g,145);read(g);go(g,80);read(g)
+ assert.equal(g.id,5);go(g,120);read(g);assert.equal(g.id,0)
+ clearRoof(g);read(g);win(g);read(g)
+ g.input.press('left');frames(g,63);read(g);go(g,145);read(g)
+ assert.equal(g.state,'WON')
+})
+test('Treino do chefe também pode ser vencido no nível 3',()=>win(new Chapter('boss')))
+console.log(passed,'testes aprovados')
