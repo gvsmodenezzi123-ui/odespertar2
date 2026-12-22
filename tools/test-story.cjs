@@ -1,6 +1,6 @@
 process.chdir(require('node:path').resolve(__dirname,'..'));
-const vm=require('vm'),fs=require('fs'),mock=new Proxy({},{get:(o,k)=>k==='querySelectorAll'?()=>[]:()=>mock}),el={style:{},firstChild:{style:{}},dataset:{},children:[],querySelectorAll:()=>[],getContext:()=>mock};let cv=require("@napi-rs/canvas").createCanvas(448,252);el.getContext=()=>cv.getContext("2d");global.window=global;global.document={getElementById:()=>el,createElement:()=>require("@napi-rs/canvas").createCanvas(448,252)};global.location={search:'?qa'};global.requestAnimationFrame=()=>{};
-for(let f of ['art','chapter','engine'])vm.runInThisContext(fs.readFileSync(f+'.js','utf8'),{filename:f});
+const vm=require('vm'),fs=require('fs'),mock=new Proxy({},{get:(o,k)=>k==='querySelectorAll'?()=>[]:()=>mock}),el={style:{},firstChild:{style:{}},dataset:{},children:[],querySelectorAll:()=>[],getContext:()=>mock};let cv=require("@napi-rs/canvas").createCanvas(240,160);el.getContext=()=>cv.getContext("2d");global.window=global;global.document={getElementById:()=>el,createElement:()=>require("@napi-rs/canvas").createCanvas(448,252)};global.location={search:'?qa'};global.requestAnimationFrame=()=>{};
+for(let f of ['art','executor','pocket','chapter','engine'])vm.runInThisContext(fs.readFileSync(f+'.js','utf8'),{filename:f});
 vm.runInThisContext(`
 function check(k){if(n!==k)throw Error('esperava '+k+' recebi '+n+' '+mode+' '+scene.goal);console.log(k,mode,scene.goal)}
 function skip(){for(let i=0;i<50&&mode==='talk';i++)press('z')}

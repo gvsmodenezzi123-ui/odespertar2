@@ -1,5 +1,5 @@
-# Verificação v0.1
-- Validados os quatro arquivos JS pelo parser Node.
+# Verificação v0.2
+- Validados os arquivos JS pelo parser Node.
 - Renderizadas as 17 cenas com Canvas em ambiente de teste.
 - Teste automatizado percorreu a progressão até o menu final, os três resgates, a barreira, as nove batidas do Voto, o combate desperto e epílogo. O teste posiciona o jogador nos pontos de interação e automatiza comandos.
 - Prévia em navegador desktop abriu a tela inicial, prólogo, apartamento, movimentação, interação com celular e atualização do objetivo, sem erro JavaScript do jogo nessas ações.

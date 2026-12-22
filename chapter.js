@@ -11,7 +11,7 @@ const memories=[
  ['Os sobreviventes','Os humanos se esconderam e aprenderam. Sobreviveram. A Entidade separou as Nações em camadas e lhes deu a Terra.']
 ];
 const chapter=['Apartamento • 06h20','Dōgenzaka','Duas quadras dali','Galeria de Shibuya','Colégio Meiryo','Sala 2-B','Corredor em chamas','Pátio • Fuga','A barreira','Voto de Sacrifício','Núcleo Exponencial','O recibo da Tensão','Konbini','Café da galeria','Biblioteca','Enfermaria','Clube de artes'];
-function map(kind='wood',w=448,top=88,h=252){scene={kind,w,top,h,items:[],goal:'',bg:null};scene.bg=background(scene)}
+function map(kind='wood',w=448,top=88,h=252){scene={kind,w,top,h,items:[],goal:'',bg:null};scene.bg=buildStage(scene)}
 function add(k,x,y,name='',act=null,main=false,solid=false){let o={k,x,y,name,act,main,solid};scene.items.push(o);return o}
 function npc(id,x,y,s,main=false){return Object.assign(add('npc',x,y,id,typeof s==='string'?()=>say(s):s,main),{id})}
 function goal(txt){scene.goal=txt;refresh()}
@@ -21,7 +21,7 @@ function gift(k,s){if(save[k])return say('Já peguei o que precisava.');save[k]=
 function enter(n,quiet=false,at=null){
  reset(n);let start=(x,y)=>{p.x=x;p.y=y},intro=(s,fn)=>{if(!quiet)say(s,fn)},door=(x,label,next,main=false)=>add('door',x,scene.top,label,()=>enter(next),main,true);
  if(n===0){
- map();start(92,158);p.pj=!save.dressed;
+ map();start(143,164);p.pj=!save.dressed;
  add('bed',51,136,'',null,false,true);
  let phone=add('phone',112,113,'Celular',()=>{save.phone=1;update();say('06h24. Três chamadas perdidas. Haru.|Shin:Melhor ir.')},!save.phone,true);
  let closet=add('closet',245,96,'Uniforme',()=>{if(!save.phone)return say('Shin:Cadê o celular?');if(save.dressed)return say('O resto das roupas está uma bagunça.');save.dressed=1;p.pj=false;update();say('Shin:A gravata ficou torta. Ninguém vai reparar.')},false,true);
@@ -29,7 +29,7 @@ function enter(n,quiet=false,at=null){
  function update(){phone.main=!save.phone;closet.main=save.phone&&!save.dressed;exit.main=!!save.dressed;goal(!save.phone?'Pegue o celular':!save.dressed?'Vista o uniforme':'Saia pela porta');checkpoint()}
  add('altar',174,95,'Altar dos tios',()=>choose('O incenso','Os tios eram toda a família de Shin.',[['Acender o incenso',()=>collect(0)],['Só olhar',()=>say('Shin:Tô indo.')]]),false,true);
  add('shelf',331,98,'Geladeira',()=>gift('fridge','Meio onigiri embrulhado em plástico.'),false,true);add('desk',251,198,'Contas',()=>say('Envelopes fechados. Ninguém para abrir com ele.'),false,true);
- boxRug();update();intro('Tóquio • Shibuya:Shin Hakkai acordou sem ar. O mesmo sonho. Ossos estalando, luz vazando do peito.|Shin:De novo isso…|Como jogar:Mova-se com WASD, setas ou o controle de toque. Z ou Agir interage. Siga o losango dourado.')
+ update();intro('Tóquio • Shibuya:Shin Hakkai acordou sem ar. O mesmo sonho. Ossos estalando, luz vazando do peito.|Shin:De novo isso…|Como jogar:Mova-se com WASD, setas ou o controle de toque. Z ou Agir interage. Siga o losango dourado.')
  }else if(n===1||n===3){
  map('city',784,111,282);start(48,184);scene.traffic=true;
  for(let x of [26,217,312,469,651,762])add('tree',x,245,'',null,false,true);
@@ -38,7 +38,7 @@ function enter(n,quiet=false,at=null){
  add('door',168,111,'Konbini',()=>enter(12));npc('Fumiko',95,142,'Fumiko:Bom dia, Hakkai-kun. Que névoa, hein?|Shin:Bom dia, dona Fumiko.');find(5,264,132);find(6,549,216);
  add('exit',724,112,'Avançar',()=>enter(2),true);goal('Atravesse na faixa e siga a leste')
  }else{
- add('door',504,111,'Café',()=>enter(13));npc('Ren',200,156,'Ren:Ouviu aquele barulho no beco? Parecia metal rasgando.');find(2,616,131,'photo');
+ add('door',504,111,'Café',()=>enter(13));npc('Ren',200,156,'Ren:Ouviu aquele barulho no beco? Parecia metal rasgando.');find(2,590,134,'photo');
  let gate=add('exit',726,111,'Meiryo',()=>save.met?enter(4):say('Shin:A Haru tá me esperando.'),save.met);
  let haru=npc('Haru',676,161,()=>{if(save.met)return say('Haru:Você vai me contar desse sonho depois da aula.');choose('Haru','Você tá com uma cara péssima, Shin. Dormiu mal?',[
  ['Forçar um sorriso',()=>meet('Shin:Tudo certo. Só um sonho estranho.|Haru:Mentiroso.')],['Desviar o olhar',()=>meet('Ela esperou. Ele não aguentou.|Shin:Foi aquele sonho de novo.')]])},!save.met);
@@ -85,7 +85,6 @@ function enter(n,quiet=false,at=null){
  }
  if(at)start(...at);checkpoint();refresh();music()
 }
-function boxRug(){let old=g;g=scene.bg.getContext('2d');box(138,141,180,78,'#487989');box(142,145,172,70,'#e5bd8d');box(144,147,168,66,'#3f687b');for(let x=151;x<313;x+=14)for(let y of [152,207])poly('#d6ba8c',x-5,y,x,y-3,x+5,y,x,y+3);g=old}
 function omen(){say('Prof. Mori:Bom dia. Página quarenta e dois. Kuro, acorda.|Kuro:Tô acordado! Tô… sempre acordado.|Aya:Ué. Sem sinal? Até o Wi-Fi caiu.|O peito de Shin latejou. Uma vez. Duas. Como no sonho.|Haru:Shin? Você tá pálido.|As carteiras tremeram. O giz caiu.',()=>{scene.omen=true;shake=.5;music();say('Lúcios:Tarde demais.|Jinichi:Coletores?|Lúcios:Não. Aetheria mandou um executor.|Kuro:Gente… olha o céu.|Uma rachadura dourada rasgou as nuvens. Um dragão colossal. Escamas de ouro. Olhos de esmeralda.|Caiu no pátio como um meteoro. Chamas douradas varreram a fachada, derretendo o ferro.',()=>enter(6))})}
 function yard(n,start,intro){
  map('yard',n===7?640:448,105,270);start(n===7?596:210,217);
@@ -96,11 +95,11 @@ function yard(n,start,intro){
  for(let x of [152,284,420,530])add('rock',x,x===284||x===530?226:164,'',null,false,true).hp=3;
  goal('Leve Haru ao portão oeste');intro('O pátio. Sob os escombros, uma massa dourada respirava devagar.|Aetheria:O Executor abriu os olhos.|Haru:Shin… aquilo tá olhando pra gente.|Shin:Não olha. Segura em mim.|Haru:Não me solta.|Shin:Nunca.|Fuga:Evite as marcas vermelhas. Se Haru cair, aproxime-se e use Agir para levantá-la.')
  }else if(n===8||n===9){
- p.pipe=true;haru=npc('Haru',45,206);npc('Lúcios',78,173);npc('Jinichi',128,226);barrier=100;
+ p.pipe=true;haru=npc('Haru',72,206);npc('Lúcios',78,173);npc('Jinichi',128,226);barrier=100;
  if(n===8){goal('Defenda a barreira');intro('Dois estranhos surgiram da fumaça.|Lúcios:Pra trás! Não vou segurar isso por muito tempo!|Shin:De onde vocês saíram?!|Haru:Shin… fica perto de mim.|Barreira:Intercepte as brasas e golpeie as bolas de fogo para rebatê-las. A barreira perde força com o tempo.')}
  else{p.x=69;p.y=218;barrier=0;haru.down=true;goal('Proteja Haru');say('A pata atravessou a barreira. As pilastras desabaram sobre Haru.|Shin se jogou sobre ela. Entre a garra e o corpo dela, só restava ele.|Haru:Shin…|Shin:Que se foda. Eu não vou deixar. Mesmo que eu quebre.|Voto de Sacrifício:Toque ou pressione Z quando o anel branco alcançar o dourado. Complete nove batidas. Erros não apagam os acertos.',()=>timing('vow'))}
  }else if(n===10){
- p.awake=true;haru=npc('Haru',40,202);haru.down=true;goal('Derrube o Executor');intro('Haru • lembrança:Depois da aula você vai me contar desse sonho.|Kuro • lembrança:Ninguém foge do café depois da aula.|A pele de Shin rachou em luz violeta.|Shin:Agora é a minha vez.|Núcleo Exponencial:Acerte a cabeça para recuperar Tensão. C dispara o Pulso por 30. Se a Tensão acabar, o fluxo apaga.')
+ p.awake=true;haru=npc('Haru',76,202);haru.down=true;goal('Derrube o Executor');intro('Haru • lembrança:Depois da aula você vai me contar desse sonho.|Kuro • lembrança:Ninguém foge do café depois da aula.|A pele de Shin rachou em luz violeta.|Shin:Agora é a minha vez.|Núcleo Exponencial:Acerte a cabeça para recuperar Tensão. C dispara o Pulso por 30. Se a Tensão acabar, o fluxo apaga.')
  }else{
  p.scar=true;p.hp=45;haru=npc('Haru',56,182,goodbye);npc('Jinichi',375,168,'Jinichi:O exército está vindo.');let lu=npc('Lúcios',310,206,explain,true);
  add('clock',394,232,'Relógio',()=>say('O relógio do colégio. Parado às 07h03.'));find(9,142,230);

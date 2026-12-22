@@ -1,5 +1,5 @@
 # Chūmon – O despertar do mensageiro do fim
-## Capítulo 1 • Reconstrução independente v0.1
+## Capítulo 1 • Reconstrução independente v0.2 • 240 × 160
 
 RPG de ação em pixel art em português. Reconstrução original em JavaScript e Canvas 2D, com roteiro e universo de Chūmon. O projeto anterior permanece intacto.
 
@@ -23,7 +23,10 @@ No celular, use o controle direcional e os botões de toque. Recomendamos a orie
 - `index.html` — interface, responsividade e canvas.
 - `engine.js` — entrada, movimento, colisão, checkpoints, combate e renderização.
 - `chapter.js` — roteiro, cenas, NPCs e objetivos.
-- `art.js` — arte autoral procedural em pixel art, personagens e arquitetura.
+- `art.js` — primitivas de desenho.
+- `pocket.js` — sprites, animações, cenários e tiles nativos em pixel art.
+- `executor.js` — dragão de 144 × 72 pixels com 16 cores, convertido de uma ilustração criada para este projeto.
+- `galeria.html` — prévia de cenas, personagens e mapas no navegador.
 - `music.js` — trilha e som próprios via Web Audio.
 - `assets/exportados/` — sprites PNG transparentes e atlas de quadros, exportados do próprio motor.
 - `assets/mapas/` — 17 exportações dos mapas, sem atores, HUD ou efeitos dinâmicos, com manifesto das dimensões e objetos sólidos.
@@ -34,6 +37,7 @@ O jogo não usa Node.js em tempo de execução. Para regenerar os PNGs e testar 
 npm install --no-save @napi-rs/canvas
 node tools/export-art.cjs
 node tools/export-maps.cjs
+node tools/gallery.cjs
 node tools/test-render.cjs
 node tools/test-story.cjs
 ```
